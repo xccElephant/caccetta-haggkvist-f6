@@ -1,0 +1,33 @@
+name: Exact Rational Verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify SHA-256 checksums
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Run primary exact-rational verifier (stdlib only)
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 verify_f6_exact.py \
+            cert_f6_monotone_ckls_0.3385.json.gz \
+            cert_f6_monotone_css_0.3387.json.gz
+
+      - name: Run zero-shared-code independent referee verifier
+        run: PYTHONDONTWRITEBYTECODE=1 python3 independent_audit/independent_f6_audit_verifier.py
+
+      - name: Run direct finite-digraph factor-of-2 and 242-cone audit
+        run: PYTHONDONTWRITEBYTECODE=1 python3 independent_audit/test_f6_factor2_and_cones.py

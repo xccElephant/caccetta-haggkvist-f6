@@ -1,0 +1,689 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=0.95in,bottom=0.95in,left=1in,right=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{stmaryrd}
+\SetSymbolFont{stmry}{bold}{U}{stmry}{m}{n}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Improved Out-Degree Density Thresholds for the Caccetta-Haggkvist Conjecture via Exact-Rational Order-6 Flag Algebra Certificates},
+  pdfauthor={Chucheng Xiang}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Hom}{\mathrm{Hom}^+}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbf{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\avg}[2]{\llbracket #1 \rrbracket_{#2}}
+\newcommand{\bchi}{\bar{\chi}}
+
+\title{\bfseries Improved Out-Degree Density Thresholds for the Caccetta--H\"aggkvist Conjecture via Exact-Rational Order-$6$ Flag Algebra Certificates}
+
+\author{Chucheng Xiang\thanks{Email: \texttt{xcc2020@mail.ustc.edu.cn}. Accompanying exact-rational certificates, standalone pure-Python verifiers, and independent audit suite are archived in the companion repository and Zenodo release.}}
+
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Caccetta--H\"aggkvist conjecture (1978) for directed triangles asserts that every finite simple oriented graph $D$ on $n \ge 1$ vertices with minimum out-degree $\delta^+(D) \ge n/3$ contains a directed triangle $C_3$. The best published peer-reviewed unconditional threshold has stood at $\delta^+(D) \ge 0.3465\,n$ since Hladk\'y, Kr\'al', and Norin (\emph{Combinatorica}, 2017), who used order-$4$ flag algebras together with the Chudnovsky--Seymour--Sullivan (CSS, 2008) feedback-arc-set bound $\beta(G) \le \gamma(G)$.
+
+In this paper we construct two self-contained, exact-rational, globally affine monotone flag algebra certificates on the full order-$6$ triangle-free oriented-graph basis $\F_6$ ($|\F_6| = 6{,}583$ unlabeled graphs) and establish two unconditional theorems valid for \emph{all} finite integers $n \ge 1$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item Using the published Chen--Karson--Liu--Shen (CKLS, 2015) feedback-arc-set bound $\beta(G) \le \frac{1077}{1250}\gamma(G) = 0.8616\,\gamma(G)$, every finite oriented graph $D$ on $n \ge 1$ vertices with $\delta^+(D) \ge \frac{677}{2000}\,n = 0.3385\,n$ contains a directed triangle $C_3$.
+  \item Using only the pure CSS (2008) bound $\beta(G) \le \gamma(G)$ (identical external premise to Hladk\'y--Kr\'al'--Norin 2017), every finite oriented graph $D$ on $n \ge 1$ vertices with $\delta^+(D) \ge \frac{3387}{10000}\,n = 0.3387\,n$ contains a directed triangle $C_3$.
+\end{enumerate}
+Analytically, Theorem~(i) implies the exact finite Caccetta--H\"aggkvist triangle conjecture $\delta^+(D) \ge \lceil n/3 \rceil \implies C_3$ for all $n \equiv 1 \pmod 3$ up to $n \le 127$ and all $n \equiv 2 \pmod 3$ up to $n \le 62$ (more than doubling the ranges $n \le 49$ and $n \le 23$ implied by $0.3465$); Theorem~(ii) implies the same for all $n \equiv 1 \pmod 3$ up to $n \le 124$ and all $n \equiv 2 \pmod 3$ up to $n \le 62$.
+
+Both certificates achieve strict global affine monotonicity ($F(c^*, H) < 0$, $F'(c^*, H) < 0$, and $F''(c, H) \equiv 0$ across all $6{,}583$ graphs $H \in \F_6$), completely eliminating interval bootstrapping from earlier upper bounds. Every semidefinite block ($43$ blocks in total, including $7$ Volec-style weighted sum-of-squares blocks) is stored as an unreduced exact integer Cholesky factor $L_{\mathrm{int}}$ ($D_L = 10^6$, $D = 10^{12}$), and every feedback-arc-set cone ($242$ cones) is certified by exact integer AM--GM multipliers $4p_i w_i \ge \mu_i^2$. Both gzipped certificates ($295.3\,\mathrm{KB}$ and $278.6\,\mathrm{KB}$) are verified from first principles with zero numerical tolerance in roughly $25$ seconds using only the Python standard library (\texttt{fractions.Fraction}), and have passed a zero-shared-code independent referee audit including blind Schur-complement $LDL^T$ / Sylvester positive-definiteness checks, direct finite-graph factor-of-$2$ verification on all $242$ cones, and individual-constraint stress testing on $17$ adversarial out-regular graphons.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05C20, 05C35, 05C38, 90C22.\\
+\noindent\textbf{Keywords:} Caccetta--H\"aggkvist conjecture, directed triangles, flag algebras, exact rational certificates, semidefinite programming, feedback arc sets.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+An \emph{oriented graph} $D = (V, E)$ is a finite simple directed graph with no loops, no parallel arcs, and no directed $2$-cycles (so at most one of $(u,v)$ and $(v,u)$ belongs to $E$ for every unordered pair $\{u,v\} \subset V$). We denote by $\delta^+(D) = \min_{v \in V(D)} \deg^+(v)$ the minimum out-degree of $D$, and we call $D$ \emph{triangle-free} (or $C_3$-free) if it contains no directed $3$-cycle $u \to v \to w \to u$.
+
+In 1978, Caccetta and H\"aggkvist~\cite{CH1978} conjectured that for every integer $r \ge 2$, every $n$-vertex oriented graph $D$ with $\delta^+(D) \ge n/r$ contains a directed cycle of length at most $r$. The case $r = 3$, known as the \emph{Caccetta--H\"aggkvist triangle conjecture}, remains one of the central open problems in extremal digraph theory:
+\begin{quote}
+\emph{Every finite oriented graph $D$ on $n \ge 1$ vertices with $\delta^+(D) \ge \lceil n/3 \rceil$ contains a directed triangle $C_3$.}
+\end{quote}
+Cyclic blow-ups of the $4$-cycle $C_4$ and more generally the circulants $C_{3r+1}(1,2,\dots,r)$ show that $n/3$ cannot be improved asymptotically: for every $r \ge 1$, $C_{3r+1}(1,\dots,r)$ is $C_3$-free with $n = 3r+1$ vertices and $\delta^+ = r = (n-1)/3$, and iterating blow-ups approaches minimum out-degree density $1/3$.
+
+To quantify progress toward the constant $1/3$, one studies the extremal threshold
+\begin{equation}
+\label{eq:c0-def}
+c_0 \;=\; \sup\left\{\frac{\delta^+(D)}{|V(D)|} \;:\; D \text{ is a finite } C_3\text{-free oriented graph}\right\}.
+\end{equation}
+Because blow-ups preserve $C_3$-freeness and minimum out-degree density, any strict upper bound $c_0 < c^*$ implies unconditionally that every finite oriented graph on $n \ge 1$ vertices with $\delta^+(D) \ge c^* n$ contains a directed triangle $C_3$.
+
+\subsection{Main Theorems}
+
+Our main contribution is to establish two new exact-rational upper bounds on $c_0$ via order-$6$ flag algebra certificates, under two distinct published external feedback-arc-set hypotheses.
+
+\begin{theorem}[CKLS 2015 premise]
+\label{thm:ckls}
+Let $D$ be any finite oriented graph on $n \ge 1$ vertices. If
+\[
+\delta^+(D) \;\ge\; \frac{677}{2000}\,n \;=\; 0.3385\,n,
+\]
+then $D$ contains a directed triangle $C_3$.
+\end{theorem}
+
+\begin{theorem}[Pure CSS 2008 premise]
+\label{thm:css}
+Let $D$ be any finite oriented graph on $n \ge 1$ vertices. If
+\[
+\delta^+(D) \;\ge\; \frac{3387}{10000}\,n \;=\; 0.3387\,n,
+\]
+then $D$ contains a directed triangle $C_3$.
+\end{theorem}
+
+Theorem~\ref{thm:ckls} relies on the published feedback-arc-set bound $\beta(G) \le \frac{1077}{1250}\gamma(G) = 0.8616\,\gamma(G)$ of Chen, Karson, Liu, and Shen~\cite{CKLS2015} for finite $C_3$-free oriented graphs, whereas Theorem~\ref{thm:css} relies exclusively on the earlier $\beta(G) \le \gamma(G)$ bound of Chudnovsky, Seymour, and Sullivan~\cite{CSS2008}, matching the exact external dependency footprint of Hladk\'y, Kr\'al', and Norin~\cite{HKN2017}.
+
+Because both theorems hold for \emph{all} finite integers $n \ge 1$ with no asymptotic threshold $n \ge N_0$, they immediately yield exact finite-order verifications of the Caccetta--H\"aggkvist triangle conjecture whenever $\lceil n/3 \rceil \ge c^* n$.
+
+\begin{corollary}[Exact finite-order consequences]
+\label{cor:finite}
+Let $D$ be a finite oriented graph on $n$ vertices with $\delta^+(D) \ge \lceil n/3 \rceil$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item By Theorem~\ref{thm:ckls}, $D$ contains a directed triangle $C_3$ whenever $n \equiv 1 \pmod 3$ with $n \le 127$, or $n \equiv 2 \pmod 3$ with $n \le 62$.
+  \item By Theorem~\ref{thm:css} (pure CSS 2008 premise), $D$ contains a directed triangle $C_3$ whenever $n \equiv 1 \pmod 3$ with $n \le 124$, or $n \equiv 2 \pmod 3$ with $n \le 62$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For $n = 3k + 1$, we have $\lceil n/3 \rceil = k + 1$, so the condition $\lceil n/3 \rceil \ge c^* n$ is equivalent to $k + 1 \ge c^*(3k+1)$, i.e., $(3c^* - 1)k \le 1 - c^*$. For $c^* = 677/2000$, this reads $\frac{31}{2000} k \le \frac{1323}{2000}$, giving $k \le \lfloor 1323/31 \rfloor = 42$ and $n \le 3(42) + 1 = 127$ (explicitly, $0.3385 \times 127 = 42.9895 \le 43 = \lceil 127/3 \rceil$, whereas $0.3385 \times 130 = 44.005 > 44$). For $c^* = 3387/10000$, we get $\frac{161}{10000} k \le \frac{6613}{10000}$, hence $k \le \lfloor 6613/161 \rfloor = 41$ and $n \le 3(41)+1 = 124$ ($0.3387 \times 124 = 41.9988 \le 42$).
+
+For $n = 3k + 2$, we have $\lceil n/3 \rceil = k + 1$, so $(3c^* - 1)k \le 1 - 2c^*$. For $c^* = 677/2000$, $\frac{31}{2000}k \le \frac{646}{2000}$ gives $k \le \lfloor 646/31 \rfloor = 20$ and $n \le 62$ ($0.3385 \times 62 = 20.987 \le 21$). For $c^* = 3387/10000$, $\frac{161}{10000}k \le \frac{3226}{10000}$ likewise gives $k \le \lfloor 3226/161 \rfloor = 20$ and $n \le 62$ ($0.3387 \times 62 = 20.9994 \le 21$).
+\end{proof}
+
+By comparison, the published $0.3465$ bound of Hladk\'y--Kr\'al'--Norin~\cite{HKN2017} implies the exact conjecture for $n \equiv 1 \pmod 3$ up to $n \le 49$ and $n \equiv 2 \pmod 3$ up to $n \le 23$; Theorems~\ref{thm:ckls} and~\ref{thm:css} more than double both finite ranges.
+
+\subsection{Historical Context and Prior Art}
+
+Progress on the unrestricted out-degree threshold $c_0$ has spanned nearly five decades, transitioning from elementary counting to Razborov's flag algebras~\cite{Razborov2007}. Table~\ref{tab:history} summarizes published refereed bounds, doctoral thesis and unpublished claims in the literature, and the present certified results.
+
+\begin{table}[htbp]
+\centering
+\caption{Progression of upper bounds on the unrestricted Caccetta--H\"aggkvist triangle threshold $c_0$.}
+\label{tab:history}
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}c>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Source & Threshold $c^*$ & Method / External Premise & Publication \& Certificate Status \\
+\midrule
+Caccetta--H\"aggkvist (1978)~\cite{CH1978} & $\frac{3-\sqrt{5}}{2} \approx 0.3820$ & Elementary graph theory & Published, refereed \\
+Bondy (1997)~\cite{Bondy1997} & $\frac{2\sqrt{6}-3}{5} \approx 0.3798$ & Subgraph counting & Published, refereed \\
+Shen (1998)~\cite{Shen1998} & $3-\sqrt{7} \approx 0.3542$ & Local induction & Published, refereed \\
+Hamburger--Haxell--Kostochka (2007)~\cite{HHK2007} & $0.3532$ & CSS (2008) & Published, refereed \\
+\textbf{Hladk\'y--Kr\'al'--Norin (2017)}~\cite{HKN2017} & $\mathbf{0.3465}$ & $\F_4$ ($32$ graphs) + induction + CSS (2008) & Prior published refereed unrestricted record \\
+Public $\F_4$ record (2026) & $0.34640$ & $\F_4$ + CKLS (2015) & Public unrefereed floating-point certificate \\
+de Joannis de Verclos (PhD thesis)~\cite{deVerclosThesis} & $0.3390$ & $\F_6$ + DHP ($0.88$) + interval bootstrap $P(c, c_1)$ from $0.3465$ & Doctoral thesis table; no public standalone certificate \\
+de Joannis de Verclos--Sereni--Volec (Mar.~2014)~\cite{HKN2017,GrzesikVolec2023} & $0.3388$ & $\F_6$ + additional bounds & Unpublished personal comm.; no public paper or certificate \\
+Volec / de Verclos et al.~\cite{BaiThesis} & $0.3386$ & Cited in literature as unpublished $\F_6$ bound & Unpublished; no public paper or certificate \\
+\midrule
+\textbf{Theorem~\ref{thm:css} (this work)} & $\mathbf{0.3387}$ \scriptsize{($\frac{3387}{10000}$)} & $\F_6$ ($6{,}583$ graphs) globally affine monotone + CSS (2008) & Exact-rational public certificate (zero tolerance, $278.6\,\mathrm{KB}$) \\
+\textbf{Theorem~\ref{thm:ckls} (this work)} & $\mathbf{0.3385}$ \scriptsize{($\frac{677}{2000}$)} & $\F_6$ ($6{,}583$ graphs) globally affine monotone + CKLS (2015) & Exact-rational public certificate (zero tolerance, $295.3\,\mathrm{KB}$) \\
+\midrule
+Conjectured lower bound~\cite{CH1978} & $1/3 \approx 0.33333$ & Iterated circulant blow-ups $C_{3r+1}(1,\dots,r)$ & Open conjecture \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+Lichiardopol~\cite{Lichiardopol2010} proved a bound of $0.343545$ under the \emph{two-sided} degree hypothesis $\min(\delta^+(D), \delta^-(D)) \ge 0.343545\,n$, which is a strictly stronger assumption than the unrestricted one-sided out-degree problem considered here. Notice also that Theorem~\ref{thm:css} ($0.3387$) improves upon Hladk\'y--Kr\'al'--Norin ($0.3465$) by $0.00780$ and surpasses the unpublished March~2014 personal communication ($0.3388$) \emph{without} invoking CKLS (2015), while Theorem~\ref{thm:ckls} ($0.3385$) improves upon HKN by $0.00800$ and surpasses all prior published, thesis, and unpublished bounds including $0.3386$.
+\end{remark}
+
+\subsection{Overview of Key Technical Contributions}
+
+Achieving exact-rational, self-contained $\F_6$ certificates at $0.3385$ and $0.3387$ required combining five ingredients:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Full $\F_6$ semidefinite system with Volec-style weighted SOS blocks:} Alongside all $35$ main $\F_6$ Cauchy--Schwarz blocks (including all $32$ order-$4$ types) and $1$ lifted $\F_5$ $\lambda$-block, we incorporate $7$ weighted sum-of-squares (WSOS) blocks on order-$3$ types whose weights are pointwise almost surely nonnegative linear induction flags ($f(V)$, $f(T)$, and five edge-lifted copies of $f(\beta)$). Ablation experiments confirm that without these $7$ WSOS blocks, even the full $\F_6$ system with $288$ CKLS cones stalls near $0.3400$ and remains feasible at $0.3388$.
+  \item \textbf{New order-$5$ in-degree-$4$ sink induction inequalities:} We introduce all $32$ unconditional sink induction inequalities $\texttt{p5\_0},\dots,\texttt{p5\_31}$ on order-$5$ types having a sink vertex of in-degree~$4$, proved directly from HKN Lemma~4.4 with zero in-regularity assumptions.
+  \item \textbf{Exact $242$-cone $\F_6$ feedback-arc-set encoding:} We incorporate $236$ multiplied order-$1,2,3$ cones and $6$ order-$4$ sink cones directly in $\F_6$, certified via exact integer AM--GM multipliers $4p_i w_i \ge \mu_i^2$, with careful accounting of the factor-$2$ cancellation between topological-order feedback arc bounds and unordered non-edge flag densities.
+  \item \textbf{Single-shot global affine monotonicity without bootstrapping:} Rather than proving a contradiction at isolated grid points $c_k$ and chaining interval sub-problems $P(c_k, c_{k+1})$ back to $0.3465$ as in~\cite{deVerclosThesis}, we add primal cutting-plane columns during SDP solving that force the exact affine $c$-derivative $F'(c^*, H_h)$ to be strictly negative on \emph{all} $6{,}583$ basis graphs simultaneously.
+  \item \textbf{Unreduced exact integer Cholesky certificates and independent zero-shared-code audit:} Symmetry reduction via $\Aut(\sigma)$ is used strictly during the untrusted floating-point solve; every PSD matrix in the final certificate is group-averaged back into the standard flag basis and stored as an exact integer lower-triangular Cholesky factor $L_{\mathrm{int}}$ ($Q = L_{\mathrm{int}} L_{\mathrm{int}}^T / 10^{12}$). Verification requires zero floating-point tolerances, zero external libraries, and runs in $\approx 25\,\mathrm{s}$ in pure Python.
+\end{enumerate}
+
+\section{Preliminaries: Flag Algebras and Finite-to-Limit Reduction}
+\label{sec:prelim}
+
+We adopt the flag algebra notation of Razborov~\cite{Razborov2007} and Hladk\'y, Kr\'al', and Norin~\cite{HKN2017}. Let $T$ denote the universal theory of simple $C_3$-free oriented graphs. A \emph{type} $\sigma$ of order $k = |\sigma|$ is a $C_3$-free oriented graph on vertex set $[k] = \{0, 1, \dots, k-1\}$. A \emph{$\sigma$-flag} $F$ of order $\ell \ge k$ is a $C_3$-free oriented graph on $\ell$ vertices equipped with an injective homomorphism (embedding) $\theta \colon [k] \hookrightarrow V(F)$ whose image induces a labeled copy of $\sigma$; we always identify the roots with $\{0,\dots,k-1\}$. Let $\F_\ell^\sigma$ denote the set of isomorphism classes of $\sigma$-flags of order $\ell$, and write $\F_\ell = \F_\ell^\emptyset$ for the unrooted ($\emptyset$-flag) isomorphism classes of order $\ell$.
+
+For a $\sigma$-flag $F \in \F_\ell^\sigma$ and a $\sigma$-flag $G \in \F_m^\sigma$ with $m \ge \ell$, the \emph{flag density} $p(F, G)$ is the probability that a uniformly random $(\ell - k)$-subset $U \subseteq V(G) \setminus \mathrm{im}(\theta_G)$ induces, together with the roots $\mathrm{im}(\theta_G)$, a $\sigma$-flag isomorphic to $F$. More generally, for $F_1 \in \F_{\ell_1}^\sigma$ and $F_2 \in \F_{\ell_2}^\sigma$ with $\ell_1 + \ell_2 - k \le m$, $p(F_1, F_2; G)$ is the probability that two disjoint uniformly random subsets $U_1, U_2 \subseteq V(G) \setminus \mathrm{im}(\theta_G)$ of sizes $\ell_1 - k$ and $\ell_2 - k$ induce copies of $F_1$ and $F_2$, respectively. Passing to the quotient space $\A^\sigma = \R \F^\sigma / \mathcal{K}^\sigma$ (where $\mathcal{K}^\sigma$ is the subspace spanned by chain-rule identities $F - \sum_{H \in \F_m^\sigma} p(F, H) H$), the bilinear product
+\[
+F_1 \cdot F_2 \;=\; \sum_{H \in \F_{\ell_1 + \ell_2 - k}^\sigma} p(F_1, F_2; H)\,H
+\]
+makes $\A^\sigma$ a commutative associative algebra with unit $\mathbf{1}_\sigma = \sigma \in \F_k^\sigma$.
+
+The \emph{averaging operator} $\avg{\cdot}{\sigma} \colon \A^\sigma \to \A^\emptyset$ sends each $F \in \F_\ell^\sigma$ to $q_\sigma(F)\,\tilde{F}$, where $\tilde{F} \in \F_\ell$ is the underlying unrooted graph obtained by forgetting the root labels and $q_\sigma(F)$ is the probability that a uniformly random injective map $\theta \colon [k] \hookrightarrow V(\tilde{F})$ produces a $\sigma$-flag isomorphic to $F$. For any $F \in \F_\ell$ and $H \in \F_m$ ($m \ge \ell$), the chain-rule lift $M_{\ell \to m} \colon \R^{\F_m} \to \R^{\F_\ell}$ maps an order-$m$ density vector $\mathbf{r}_m$ to $\mathbf{r}_\ell$ via $(M_{\ell \to m} \mathbf{r}_m)_F = \sum_{H \in \F_m} p(F, H)\,(\mathbf{r}_m)_H$.
+
+Let $\Hom(\A, \R)$ denote the compact space of algebra homomorphisms $\Phi \colon \A^\emptyset \to \R$ satisfying $\Phi(F) \ge 0$ for all $F \in \F^\emptyset$ and $\Phi(\mathbf{1}) = 1$. Every convergent sequence of finite $C_3$-free oriented graphs $(D_n)$ with $|V(D_n)| \to \infty$ defines a limit $\Phi \in \Hom(\A, \R)$ via $\Phi(H) = \lim_{n \to \infty} p(H, D_n)$, and conversely every $\Phi \in \Hom(\A, \R)$ arises as such a limit~\cite{Razborov2007}. For any type $\sigma$ with $\Phi(\sigma) > 0$, Razborov's extension theorem yields a Borel probability distribution $\boldsymbol{\Phi}^\sigma$ on $\Hom(\A^\sigma, \R)$ satisfying
+\begin{equation}
+\label{eq:avg-expectation}
+\Phi(\avg{f}{\sigma}) \;=\; \Phi(\sigma)\,\E_{\boldsymbol{\Phi}^\sigma}\!\big[\boldsymbol{\Phi}^\sigma(f)\big] \qquad \text{for all } f \in \A^\sigma.
+\end{equation}
+In particular, if $\PP[\boldsymbol{\Phi}^\sigma(f) \ge 0] = 1$, then $\Phi(\avg{f}{\sigma}) \ge 0$ (and if $\Phi(\sigma) = 0$, then $\Phi(\avg{f}{\sigma}) = 0$ identically).
+
+Let $\lambda$ be the unique $1$-vertex type (root $0$), and define the three order-$2$ $\lambda$-flags: $\alpha$ (arc $0 \to 1$), $\bar{\alpha}$ (arc $1 \to 0$), and $\gamma$ (no edge between $0$ and $1$). For $\Phi \in \Hom(\A, \R)$, the \emph{essential minimum out-degree density} is
+\[
+\delta_\alpha(\Phi) \;=\; \sup\big\{c \in \R : \PP[\boldsymbol{\Phi}^\lambda(\alpha) \ge c] = 1\big\}.
+\]
+
+\subsection{External Feedback-Arc-Set Theorems}
+
+For a finite oriented graph $G$, let $\beta(G)$ denote the minimum size of a \emph{feedback arc set} (a set of arcs whose deletion renders $G$ acyclic), and let $\gamma(G)$ denote the number of \emph{unordered} non-adjacent pairs of distinct vertices in $G$. Our two theorems use the following published results.
+
+\begin{theorem}[Chudnovsky--Seymour--Sullivan~\cite{CSS2008}, Theorem~1.1]
+\label{thm:css-ext}
+Every finite $C_3$-free oriented graph $G$ satisfies $\beta(G) \le \gamma(G)$.
+\end{theorem}
+
+\begin{theorem}[Chen--Karson--Liu--Shen~\cite{CKLS2015}, Theorem~2.5]
+\label{thm:ckls-ext}
+Every finite $C_3$-free oriented graph $G$ satisfies
+\[
+\beta(G) \;\le\; \frac{1077}{1250}\,\gamma(G) \;=\; 0.8616\,\gamma(G).
+\]
+\end{theorem}
+
+Note that both theorems hold for \emph{every} finite $C_3$-free oriented graph $G$ with zero exceptions (in particular, if $\gamma(G) = 0$, then $G$ is a $C_3$-free tournament, hence acyclic, so $\beta(G) = 0$).
+
+\subsection{Exact Finite-to-Limit Reduction (Zero Small-\texorpdfstring{$n$}{n} Gap)}
+
+\begin{proposition}[Reduction to an extremal out-regular limit]
+\label{prop:reduction}
+Let $c^* > 0$. Suppose there exists a finite $C_3$-free oriented graph $D$ on $n \ge 1$ vertices with $\delta^+(D) \ge c^* n$. Then there exists an extremal homomorphism $\Psi \in \Hom(\A, \R)$ attaining
+\[
+c_0 \;=\; \max_{\Phi \in \Hom(\A, \R)} \delta_\alpha(\Phi) \;\ge\; c^*
+\]
+and satisfying out-regularity almost surely:
+\begin{equation}
+\label{eq:out-reg-as}
+\PP\big[\boldsymbol{\Psi}^\lambda(\alpha) = c_0\big] \;=\; 1.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $c^* > 0$ and $D$ has no loops, $n \ge 2$. For each integer $k \ge 1$, form the balanced $k$-blow-up $D[k]$ by replacing each vertex $v \in V(D)$ with an independent set $I_v$ of size $k$ and placing all arcs from $I_u$ to $I_v$ whenever $u \to v$ in $D$. Then $D[k]$ is a simple $C_3$-free oriented graph on $kn$ vertices with $\delta^+(D[k]) = k\,\delta^+(D) \ge c^*\,kn$. Passing to a convergent subsequence of $(D[k])_{k \ge 1}$ yields a limit $\Phi_0 \in \Hom(\A, \R)$ with $\delta_\alpha(\Phi_0) \ge c^*$.
+
+By compactness of $\Hom(\A, \R)$ and upper semicontinuity of $\delta_\alpha$ (Razborov~\cite[Theorem~3.15]{Razborov2007}; Hladk\'y--Kr\'al'--Norin~\cite[Theorems~2.2, 2.4, 2.5]{HKN2017}), the global maximum $c_0 = \max_{\Phi \in \Hom(\A, \R)} \delta_\alpha(\Phi) \ge c^*$ is attained. Furthermore, deleting excess out-edges in a $C_3$-free oriented graph cannot create directed $2$-cycles or $3$-cycles (HKN~\cite[Observation~3.1]{HKN2017}); applying HKN~\cite[Lemma~2.6]{HKN2017} produces an extremal homomorphism $\Psi \in \Hom(\A, \R)$ with $\delta_\alpha(\Psi) = c_0 \ge c^*$ satisfying $\PP[\boldsymbol{\Psi}^\lambda(\alpha) = c_0] = 1$.
+\end{proof}
+
+Proposition~\ref{prop:reduction} guarantees that any contradiction derived from the properties of an extremal out-regular limit $\Psi$ with $c_0 \ge c^*$ rules out \emph{every} finite counterexample $D$ of \emph{every} order $n \ge 1$.
+
+\section{The Order-\texorpdfstring{$6$}{6} Flag Algebra Formulation (\texorpdfstring{$\F_6$}{F6})}
+\label{sec:f6-formulation}
+
+Throughout this section, fix an extremal out-regular homomorphism $\Psi \in \Hom(\A, \R)$ as given by Proposition~\ref{prop:reduction}, with $c_0 = \max_{\Phi \in \Hom(\A, \R)} \delta_\alpha(\Phi)$ and $\PP[\boldsymbol{\Psi}^\lambda(\alpha) = c_0] = 1$. Let $\mathbf{r}_6 = (\Psi(H))_{H \in \F_6} \in \Delta(\F_6)$ be its probability distribution on $\F_6$, and let $\mathbf{r}_5 = M_{5 \to 6} \mathbf{r}_6 \in \Delta(\F_5)$ be its induced distribution on $\F_5$.
+
+\subsection{Exact Basis Enumeration}
+
+All isomorphism classes of $C_3$-free oriented graphs and rooted flags used in the certificates are enumerated inductively from first principles and stored explicitly in \texttt{f6\_basis\_graphs.json.gz}. Table~\ref{tab:bases} lists the exact cardinalities of every unrooted and rooted basis.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact sizes of unrooted and rooted $C_3$-free flag bases in the $\F_6$ formulation.}
+\label{tab:bases}
+\renewcommand{\arraystretch}{1.14}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.5cm}cr@{}}
+\toprule
+Type $\sigma$ & Description & Order $\ell$ & Basis Size $|\F_\ell^\sigma|$ \\
+\midrule
+$\emptyset$ (unrooted) & $C_3$-free oriented graphs & $3, 4, 5, 6$ & $6,\; 32,\; 317,\; 6{,}583$ \\
+$\lambda$ ($|\sigma|=1$) & Single root vertex & $2, 3, 4, 5$ & $3,\; 14,\; 105,\; 1{,}429$ \\
+$\beta$ ($|\sigma|=2$) & Directed edge $1 \to 0$ & $3, 4, 5$ & $8,\; 89,\; 1{,}621$ \\
+$\bar{e}$ ($|\sigma|=2$) & Non-edge on $\{0,1\}$ & $4$ & $109$ \\
+$t_{3,0}, \dots, t_{3,5}$ & All $6$ order-$3$ types ($V = t_{3,2}$, $T = t_{3,5}$) & $4$ & $27, 24, 22, 21, 22, 20$ \\
+$V = t_{3,2}$, $T = t_{3,5}$ & Sink order-$3$ types ($0\to 2, 1\to 2$; $+0\to 1$) & $5$ & $622,\; 525$ \\
+$t_{4,0}, \dots, t_{4,31}$ & All $32$ order-$4$ types & $5$ & $47\text{--}81$ (sum $1{,}826$) \\
+Sink $t_{4,t}$ & All $6$ sink order-$4$ types ($t \in \{6,12,22,24,27,31\}$) & $5$ & $62, 56, 52, 50, 52, 48$ (sum $320$) \\
+$p_{5,0}, \dots, p_{5,31}$ & All $32$ order-$5$ types with in-degree-$4$ sink & $6$ & $1$ inequality each ($32$ total) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Out-Regularity Identities (\texorpdfstring{$1{,}429$}{1,429} Equations)}
+
+By out-regularity~\eqref{eq:out-reg-as}, $\PP[\boldsymbol{\Psi}^\lambda(\alpha - c_0 \mathbf{1}_\lambda) = 0] = 1$. Multiplying by any $g \in \F_5^\lambda$ and applying the averaging operator~\eqref{eq:avg-expectation} yields the $1{,}429$ exact linear identities (HKN~\cite[Lemma~4.2]{HKN2017})
+\begin{equation}
+\label{eq:out-reg-eqs}
+\Psi\!\left(\avg{g \cdot (\alpha - c_0 \mathbf{1}_\lambda)}{\lambda}\right) \;=\; 0 \qquad \forall\, g \in \F_5^\lambda.
+\end{equation}
+Each identity is exact affine in $c_0$ and lives in $\A^\emptyset$ at order~$6$, with arbitrary real (signed) dual multiplier $b_g \in \R$.
+
+\subsection{Main Sum-of-Squares Blocks (\texorpdfstring{$36$}{36} Blocks)}
+
+For any type $\sigma$ of order $k$, any flag order $\ell$ with $2\ell - k \le 6$, and any positive semidefinite matrix $Q \in \R^{\F_\ell^\sigma \times \F_\ell^\sigma}$ ($Q \succeq 0$), letting $\mathbf{F}_\ell^\sigma$ denote the column vector of flags in $\F_\ell^\sigma$, the Cauchy--Schwarz / sum-of-squares inequality (Razborov~\cite{Razborov2007}; HKN~\cite[Theorem~2.7]{HKN2017}) gives
+\begin{equation}
+\label{eq:main-sos}
+\Psi\!\left(\avg{(\mathbf{F}_\ell^\sigma)^T Q \,\mathbf{F}_\ell^\sigma}{\sigma}\right) \;=\; \Psi(\sigma)\,\E_{\boldsymbol{\Psi}^\sigma}\!\big[\boldsymbol{\Psi}^\sigma(\mathbf{F}_\ell^\sigma)^T Q\,\boldsymbol{\Psi}^\sigma(\mathbf{F}_\ell^\sigma)\big] \;\ge\; 0.
+\end{equation}
+Both certificates include $36$ standard SOS blocks:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item $35$ blocks evaluated directly in $\F_6$: the unrooted block \texttt{e33} ($\sigma = \emptyset$, $\ell = 3$, size $6 \times 6$), the directed-edge block \texttt{beta44} ($\sigma = \beta$, $\ell = 4$, size $89 \times 89$), the non-edge block \texttt{ne44} ($\sigma = \bar{e}$, $\ell = 4$, size $109 \times 109$), and all $32$ order-$4$ type blocks \texttt{t4\_0} through \texttt{t4\_31} ($\ell = 5$, sizes ranging from $47 \times 47$ to $81 \times 81$).
+  \item $1$ block evaluated in $\F_5$ and lifted to $\F_6$ via $M_{5 \to 6}$: \texttt{f5\_lam} ($\sigma = \lambda$, $\ell = 3$, size $14 \times 14$).
+\end{itemize}
+Notice that all $36$ main SOS terms are independent of $c_0$.
+
+\subsection{Volec-Style Order-\texorpdfstring{$6$}{6} Weighted SOS Blocks (\texorpdfstring{$7$}{7} Blocks)}
+
+To break past the $0.3390$ barrier on $\F_6$, it is essential to incorporate \emph{weighted} sum-of-squares (WSOS) inequalities: for a type $\sigma$ of order $3$, a flag weight $w(c_0) \in \A^\sigma$ of order $4$ satisfying $\PP[\boldsymbol{\Psi}^\sigma(w(c_0)) \ge 0] = 1$, and any $Q \in \R^{\F_4^\sigma \times \F_4^\sigma}$ with $Q \succeq 0$, the triple flag product
+\begin{equation}
+\label{eq:wsos}
+\Psi\!\left(\avg{w(c_0) \cdot (\mathbf{F}_4^\sigma)^T Q\, \mathbf{F}_4^\sigma}{\sigma}\right) \;=\; \Psi(\sigma)\,\E_{\boldsymbol{\Psi}^\sigma}\!\big[\boldsymbol{\Psi}^\sigma(w(c_0))\,\boldsymbol{\Psi}^\sigma(\mathbf{F}_4^\sigma)^T Q\,\boldsymbol{\Psi}^\sigma(\mathbf{F}_4^\sigma)\big] \;\ge\; 0
+\end{equation}
+lives in $\F_6$ (since $|\sigma| = 3$ and $3 + 1 + 1 + 1 = 6$, with exact textbook denominator $P(6,3)\cdot 3! = 720$ over the three ordered root slots and three distinct non-root slots).
+
+To specify the exact weights $w(c_0)$, recall the fundamental \emph{sink-type induction flag} of Hladk\'y--Kr\'al'--Norin~\cite[Lemma~4.4]{HKN2017}. Let $\tau$ be any type of order $k \ge 1$ possessing a \emph{sink root} $r_0 \in [k]$ such that $r \to r_0$ for all $r \in [k] \setminus \{r_0\}$ (for $k=1$, $\tau = \lambda$ trivially has in-degree $0 = k-1$). Partition the order-$(k+1)$ $\tau$-flags $F \in \F_{k+1}^\tau$ according to the arcs incident to the unique non-root vertex $u$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item $F_0(\tau) \in \F_{k+1}^\tau$ is the unique flag in which $r \to u$ for \emph{every} root $r \in [k]$ (the common out-neighborhood of all roots);
+  \item $S_2(\tau) \subset \F_{k+1}^\tau$ is the set of flags in which $u$ has \emph{no outgoing arc} to any root $r \in [k]$ and is not $F_0(\tau)$ (i.e., $u$ does not send an arc to any root, and at least one root does not send an arc to $u$).
+\end{itemize}
+Define the linear flag expression
+\begin{equation}
+\label{eq:f-tau}
+f(\tau; c_0) \;:=\; \sum_{g \in S_2(\tau)} g \;+\; c_0\,F_0(\tau) \;-\; c_0\,\mathbf{1}_\tau \;\in\; \A^\tau.
+\end{equation}
+For $\tau = \lambda$, $F_0(\lambda) = \alpha$ and $S_2(\lambda) = \{\gamma\}$, so $f(\lambda; c_0) = \gamma + c_0 \alpha - c_0 \mathbf{1}_\lambda$.
+
+\begin{lemma}[Pointwise a.s.\ nonnegativity of sink and edge-lifted weights]
+\label{lem:wsos-sound}
+Let $\Psi \in \Hom(\A, \R)$ be an extremal out-regular limit attaining $c_0 = \max \delta_\alpha$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item For every sink type $\tau$ of order $k \ge 1$ with $\Psi(\tau) > 0$, one has $\PP[\boldsymbol{\Psi}^\tau(f(\tau; c_0)) \ge 0] = 1$.
+  \item Let $\sigma$ be any type of order $3$ containing a directed edge $u \to v$ ($u, v \in \{0,1,2\}$), and let $\eta \colon [2] \hookrightarrow [3]$ be the embedding of $\beta$ ($1 \to 0$) onto $(v, u)$ (so $\eta(0) = v$ and $\eta(1) = u$). Let $\pi^{\sigma,\eta}(f(\beta; c_0)) \in \A^\sigma$ be the upward lift of $f(\beta; c_0)$ from $\A^\beta$ to $\A^\sigma$ (summing over all possible edge relations between the non-root vertex and the third root $w \in \{0,1,2\} \setminus \{u,v\}$). Then whenever $\Psi(\sigma) > 0$,
+  \[
+  \PP\!\left[\boldsymbol{\Psi}^\sigma\!\big(\pi^{\sigma,\eta}(f(\beta; c_0))\big) \ge 0\right] \;=\; 1.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) is Hladk\'y--Kr\'al'--Norin~\cite[Lemma~4.4 and Claim~4.4.1]{HKN2017}. For completeness, we verify both cases of $\Phi(F_0(\tau))$ for a $\boldsymbol{\Psi}^\tau$-almost-sure extension $\Phi$: because $r_0$ is a sink in $\tau$, any out-neighbor $x$ of $r_0$ cannot have an arc $x \to r$ to any root $r \in [k]$ (if $r = r_0$ this creates a $2$-cycle; if $r \ne r_0$ then $r \to r_0 \to x \to r$ creates a directed $C_3$). Hence $N^+(r_0) \subseteq S_2(\tau) \cup F_0(\tau)$, which implies $\Phi(S_2(\tau)) + \Phi(F_0(\tau)) \ge c_0$ a.s.\ by~\eqref{eq:out-reg-as}. In particular, if $\Phi(F_0(\tau)) = 0$, then $\Phi(S_2(\tau)) \ge c_0$ and thus $\Phi(f(\tau; c_0)) = \Phi(S_2(\tau)) - c_0 \ge 0$ immediately. If $\Phi(F_0(\tau)) > 0$, then any $x \in F_0(\tau)$ has $N^+(x) \subseteq S_2(\tau) \cup F_0(\tau)$ (again by $C_2$- and $C_3$-freeness: if $x \to y \to r$ for some root $r$, then $r \to x \to y \to r$ is a $C_3$); restricting $\Phi$ to the open set $F_0(\tau)$ yields a $C_3$-free limit whose essential minimum out-degree density is at most $c_0$ by extremality of $c_0$, giving $\Phi(S_2(\tau)) + c_0 \Phi(F_0(\tau)) \ge c_0$ a.s.
+
+For part~(b), apply part~(a) to $\tau = \beta$ to obtain $\PP[\boldsymbol{\Psi}^\beta(f(\beta; c_0)) \ge 0] = 1$. Since $\Psi(\sigma) > 0$, we also have $\Psi(\beta) > 0$, and the law of $\boldsymbol{\Psi}^\sigma$ is obtained by two-step root sampling: first draw $\Phi \sim \boldsymbol{\Psi}^\beta$ conditioned on $\Phi(\sigma, \eta) > 0$, then draw $\boldsymbol{\Phi}^{\sigma, \eta}$ extending $\Phi$ to the third root (Razborov~\cite{Razborov2007}; HKN~\cite[Theorem~2.3]{HKN2017}). By HKN~\cite[Theorem~2.8(a)]{HKN2017}, for every $\Phi \in \Hom(\A^\beta, \R)$ with $\Phi(\sigma, \eta) > 0$, the upward lift satisfies $\PP[\boldsymbol{\Phi}^{\sigma, \eta}(\pi^{\sigma, \eta}(f(\beta; c_0))) = \Phi(f(\beta; c_0))] = 1$. Integrating over $\Phi \sim \boldsymbol{\Psi}^\beta$ yields $\PP[\boldsymbol{\Psi}^\sigma(\pi^{\sigma,\eta}(f(\beta; c_0))) \ge 0] = 1$ unconditionally, with zero assumption on vertex-transitivity, in-regularity, positive in-degrees, or $\Phi(F_0) > 0$.
+\end{proof}
+
+Both certificates use $7$ WSOS blocks of the form~\eqref{eq:wsos}:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+  \item \texttt{t3\_2\_fsig} ($22 \times 22$): $\sigma = V = t_{3,2}$ ($0 \to 2, 1 \to 2$), weight $f(V; c_0)$.
+  \item \texttt{t3\_5\_fsig} ($20 \times 20$): $\sigma = T = t_{3,5}$ ($0 \to 1, 0 \to 2, 1 \to 2$), weight $f(T; c_0)$.
+  \item Five edge-lifted $\beta$-weight blocks: \texttt{t3\_2\_fbeta\_\allowbreak 0to2} ($22 \times 22$, edge $0 \to 2$ in $t_{3,2}$); \texttt{t3\_3\_fbeta\_\allowbreak 0to2} and \texttt{t3\_3\_fbeta\_\allowbreak 2to1} ($21 \times 21$ each, edges $0 \to 2$ and $2 \to 1$ in the directed path $t_{3,3}$); \texttt{t3\_4\_fbeta\_\allowbreak 2to0} ($22 \times 22$, edge $2 \to 0$ in the out-star $t_{3,4}$); and \texttt{t3\_5\_fbeta\_\allowbreak 0to2} ($20 \times 20$, edge $0 \to 2$ in $t_{3,5}$).
+\end{enumerate}
+Every WSOS weight is strictly affine in $c_0$, so~\eqref{eq:wsos} is also strictly affine in $c_0$. Table~\ref{tab:psd} summarizes all $43$ PSD blocks across both certificates.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete inventory of all $43$ positive definite blocks in both $\F_6$ certificates.}
+\label{tab:psd}
+\renewcommand{\arraystretch}{1.14}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Block Family & Types & Count & Matrix Dimensions \\
+\midrule
+Main $\F_6$ SOS (unrooted / order-$2$) & \texttt{e33}, \texttt{beta44}, \texttt{ne44} & $3$ & $6\times 6,\; 89\times 89,\; 109\times 109$ \\
+Main $\F_6$ SOS (all order-$4$ types) & \texttt{t4\_0} $\dots$ \texttt{t4\_31} & $32$ & $47\times 47$ to $81\times 81$ \\
+Lifted $\F_5$ SOS & \texttt{f5\_lam} (via $M_{5\to 6}$) & $1$ & $14 \times 14$ \\
+Volec $\F_6$ WSOS (sink weights) & \texttt{t3\_2\_fsig}, \texttt{t3\_5\_fsig} & $2$ & $22\times 22,\; 20\times 20$ \\
+Volec $\F_6$ WSOS ($\beta$-edge lifts) & $5$ edges on $t_{3,2}, t_{3,3}, t_{3,4}, t_{3,5}$ & $5$ & $20\times 20$ to $22\times 22$ \\
+\midrule
+\textbf{Total PSD blocks} & & \textbf{43} & \textbf{All strictly PD ($L_{\mathrm{int}}[i,i] \ge 1$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Linear Induction Inequalities (\texorpdfstring{$5{,}248$}{5,248} Inequalities)}
+
+By Lemma~\ref{lem:wsos-sound}(a), for any sink type $\tau$ of order $k$ and any flag $g \in \F_{m-1}^\tau$ (with $m \in \{5,6\}$), the multiplied induction inequality
+\begin{equation}
+\label{eq:lin-ind}
+\Psi\!\left(\avg{g \cdot f(\tau; c_0)}{\tau}\right) \;\ge\; 0
+\end{equation}
+holds unconditionally and is exact affine in $c_0$.
+
+\paragraph{Order-$6$ linear induction ($4{,}549$ inequalities).}
+Evaluating~\eqref{eq:lin-ind} directly in $\F_6$ yields:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item $1{,}429$ inequalities $g \cdot f(\lambda; c_0)$ for $g \in \F_5^\lambda$;
+  \item $1{,}621$ inequalities $g \cdot f(\beta; c_0)$ for $g \in \F_5^\beta$;
+  \item $622$ inequalities $g \cdot f(V; c_0)$ for $g \in \F_5^V$ and $525$ inequalities $g \cdot f(T; c_0)$ for $g \in \F_5^T$;
+  \item $320$ inequalities $g \cdot f(t_{4,t}; c_0)$ across all $6$ sink order-$4$ types $t \in \{6, 12, 22, 24, 27, 31\}$ (sizes $62+56+52+50+52+48 = 320$);
+  \item $32$ brand-new order-$5$ in-degree-$4$ sink induction inequalities $\texttt{p5\_0},\dots,\texttt{p5\_31}$, formalized in Lemma~\ref{lem:p5}.
+\end{itemize}
+
+\begin{lemma}[Order-$5$ in-degree-$4$ sink induction inequalities]
+\label{lem:p5}
+For each of the $32$ isomorphism classes $H_q \in \F_4$ ($q = 0, \dots, 31$), let $\sigma_q$ be the $5$-vertex oriented graph obtained by adding a sink vertex $0$ with arcs $r \to 0$ from all $r \in \{1,2,3,4\}$ while $\{1,2,3,4\}$ induces $H_q$. Then every $\sigma_q$ is $C_3$-free, and every extremal out-regular limit $\Psi$ satisfies
+\[
+\Psi\!\left(\avg{f(\sigma_q; c_0)}{\sigma_q}\right) \;\ge\; 0 \qquad (q = 0, \dots, 31),
+\]
+with exact averaging denominator $P(6,5) \cdot 1 = 720$.
+\end{lemma}
+
+\begin{proof}
+Because vertex $0$ has out-degree $0$ in $\sigma_q$, no directed cycle in $\sigma_q$ can pass through $0$, and since $H_q \in \F_4$ is $C_3$-free, $\sigma_q$ is $C_3$-free. Vertex $0$ has in-degree $4 = |\sigma_q| - 1$, so $\sigma_q$ is a sink type. If $\Psi(\sigma_q) = 0$, the averaged expression vanishes identically; if $\Psi(\sigma_q) > 0$, Lemma~\ref{lem:wsos-sound}(a) applies directly.
+\end{proof}
+
+\paragraph{Lifted $\F_5$ linear induction ($699$ inequalities).}
+We also include $699$ linear inequalities evaluated in $\F_5$ and lifted to $\F_6$ via $M_{5 \to 6}$: $105$ of type $g \cdot f(\lambda; c_0)$ ($g \in \F_4^\lambda$), $89$ of type $g \cdot f(\beta; c_0)$ ($g \in \F_4^\beta$), $37$ sink order-$3$ inequalities on $V$ and $T$, $6$ unmultiplied sink order-$4$ inequalities on the $6$ sink order-$4$ types, and $462$ generalized conditional induction inequalities on all $6$ order-$3$ types $\sigma \in \{t_{3,0}, \dots, t_{3,5}\}$ of the form
+\begin{equation}
+\label{eq:cond3}
+\Psi\!\left(\avg{h \cdot \big(R(T) + c_0 T - c_0 \mathbf{1}_\sigma\big)}{\sigma}\right) \;\ge\; 0,
+\end{equation}
+where $T \subseteq \F_4^\sigma$ is a subset of $4$-flags characterized by a non-empty intersection of root out-neighborhoods, $R(T) \subseteq \F_4^\sigma \setminus T$ is the set of all order-$4$ $\sigma$-flags whose non-root vertex is eligible to receive an arc from vertices in $T$ without creating $C_2$ or $C_3$, and crucially every multiplier flag satisfies $h \in T$. Whenever $\Phi(T) = 0$, we have $\Phi(h) = 0$ (since $0 \le \Phi(h) \le \Phi(T)$), so~\eqref{eq:cond3} vanishes identically on the boundary $\Phi(T) = 0$; when $\Phi(T) > 0$, Razborov's open interpretation on $T$ gives $\Phi(R(T)) + c_0 \Phi(T) - c_0 \ge 0$ a.s.\ by extremality of $c_0$.
+
+\subsection{Pointwise Feedback-Arc-Set Cones (\texorpdfstring{$242$}{242} Cones) and Exact Factor-\texorpdfstring{$2$}{2} Accounting}
+\label{sec:ckls-cones}
+
+The feedback-arc-set theorems (Theorems~\ref{thm:css-ext} and~\ref{thm:ckls-ext}) enter through pointwise quadratic cones on common out-neighborhoods. For a sink type $\tau$ of order $k$, let $\bchi_\tau \in \F_{k+2}^\tau$ denote the unique $(k+2)$-flag in which both non-root vertices $a, b$ belong to the common out-neighborhood $F_0(\tau)$ (so $r \to a$ and $r \to b$ for every root $r \in [k]$) and $a, b$ are \emph{non-adjacent} (neither $a \to b$ nor $b \to a$).
+
+\begin{lemma}[Pointwise feedback-arc-set inequality and AM--GM linearization]
+\label{lem:ckls-cone}
+Let $\beta_{\mathrm{const}} \in \{1,\, \frac{1077}{1250}\}$ be an unconditional constant such that $\beta(G) \le \beta_{\mathrm{const}}\gamma(G)$ for every finite $C_3$-free oriented graph $G$. Let $\tau$ be any sink type of order $k$ with $\Psi(\tau) > 0$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item Pointwise almost surely for $\Phi \sim \boldsymbol{\Psi}^\tau$,
+  \begin{equation}
+  \label{eq:pointwise-fas}
+  \Big(\max\!\big(0,\; c_0 - \Phi(S_2(\tau))\big)\Big)^2 \;\le\; \beta_{\mathrm{const}}\,\Phi(\bchi_\tau).
+  \end{equation}
+  \item For every flag $h \in \F_\ell^\tau$ and every triple of nonnegative integers $(p, w, \mu) \in \Z_{\ge 0}^3$ satisfying the exact AM--GM inequality $4pw \ge \mu^2$,
+  \begin{equation}
+  \label{eq:amgm-cone}
+  \Psi\!\left(\avg{\mu\, h \cdot (S_2(\tau) - c_0 \mathbf{1}_\tau) \;+\; p\,\beta_{\mathrm{const}}\, h \;+\; w\, h \cdot \bchi_\tau}{\tau}\right) \;\ge\; 0.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first verify the exact factor-of-$2$ cancellation in finite $C_3$-free oriented graphs. Let $H$ be any finite $C_3$-free oriented graph on $m$ vertices, and let $B \subseteq E(H)$ be a minimum feedback arc set ($|B| = \beta(H)$). Fix a topological ordering $v_1, \dots, v_m$ of the acyclic digraph $H \setminus B$ (all arcs in $H \setminus B$ go from smaller to larger indices). Vertex $v_{m-j}$ ($0 \le j \le m-1$) has at most $j$ out-neighbors in $H \setminus B$, so it must contribute at least $\max(0, \delta^+(H) - j)$ arcs to $B$. Summing over $j = 0, 1, \dots, \delta^+(H) - 1$ yields
+\[
+\beta(H) \;=\; |B| \;\ge\; \sum_{j=0}^{\delta^+(H)-1} (\delta^+(H) - j) \;=\; \frac{\delta^+(H)\big(\delta^+(H)+1\big)}{2} \;\ge\; \frac{\delta^+(H)^2}{2}.
+\]
+Combining this with $\beta(H) \le \beta_{\mathrm{const}}\gamma(H)$ gives
+\begin{equation}
+\label{eq:finite-fas-2}
+\delta^+(H)^2 \;\le\; 2\,\beta_{\mathrm{const}}\,\gamma(H).
+\end{equation}
+Now let $(D_n)$ be a sequence of $C_3$-free oriented graphs converging to $\Psi$ with $\delta^+(D_n) = (c_0 + o(1))n$. For a root embedding $\theta \colon [k] \hookrightarrow V(D_n)$ realizing $\tau$, let $X = X(F_0(\tau), \theta)$ be the common out-neighborhood of $\theta([k])$ and let $H = D_n[X]$. As shown in the proof of Lemma~\ref{lem:wsos-sound}(a), every out-neighbor of every vertex $v \in X$ outside $X$ lies in $S_2(\tau, \theta)$ (plus at most $k$ roots), so $\delta^+(H) \ge \max(0,\, c_0 n - |S_2(\tau, \theta)| - O(1))$. On the other hand, by definition of the unordered two-vertex flag $\bchi_\tau$, its density in $(D_n, \theta)$ is
+\[
+p\big(\bchi_\tau, (D_n, \theta)\big) \;=\; \frac{\gamma(D_n[X])}{\binom{n - k}{2}} \;=\; \frac{2\,\gamma(H)}{n^2} + O(n^{-1}).
+\]
+Dividing~\eqref{eq:finite-fas-2} by $n^2$ and passing to the limit $n \to \infty$ cancels the factor of $2$ identically:
+\[
+\max\!\big(0,\, c_0 - \Phi(S_2(\tau))\big)^2 \;\le\; \lim_{n \to \infty} \frac{\delta^+(H)^2}{n^2} \;\le\; \beta_{\mathrm{const}}\lim_{n \to \infty} \frac{2\,\gamma(H)}{n^2} \;=\; \beta_{\mathrm{const}}\,\Phi(\bchi_\tau).
+\]
+This holds pointwise a.s.\ even on the boundary $\Phi(F_0(\tau)) = 0$: for $\tau = \lambda$, $\Phi(F_0(\lambda)) = \Phi(\alpha) = c_0 > 0$ a.s.; for every higher-order sink type $\tau$, $N^+(r_0) \subseteq S_2(\tau) \cup F_0(\tau)$ forces $\Phi(S_2(\tau)) \ge c_0$ a.s.\ whenever $\Phi(F_0(\tau)) = 0$, making the left-hand side of~\eqref{eq:pointwise-fas} zero.
+
+For part~(b), since $\Phi \in \Hom(\A^\tau, \R)$ is a nonnegative algebra homomorphism, $\Phi(h) \ge 0$, $\Phi(h \cdot \bchi_\tau) = \Phi(h)\Phi(\bchi_\tau)$, and $\Phi(h \cdot S_2(\tau)) = \Phi(h)\Phi(S_2(\tau))$. Applying AM--GM with $4pw \ge \mu^2$ and~\eqref{eq:pointwise-fas} pointwise a.s.\ gives
+\begin{align*}
+p\,\beta_{\mathrm{const}}\,\Phi(h) + w\,\Phi(h \cdot \bchi_\tau)
+&\;=\; \Phi(h)\big(p\,\beta_{\mathrm{const}} + w\,\Phi(\bchi_\tau)\big) \\
+&\;\ge\; \Phi(h) \cdot 2\sqrt{pw\,\beta_{\mathrm{const}}\,\Phi(\bchi_\tau)} \\
+&\;\ge\; \mu\,\Phi(h)\,\sqrt{\beta_{\mathrm{const}}\,\Phi(\bchi_\tau)} \\
+&\;\ge\; \mu\,\Phi(h)\,\max\!\big(0,\, c_0 - \Phi(S_2(\tau))\big) \\
+&\;\ge\; \mu\,\Phi\!\big(h \cdot (c_0 \mathbf{1}_\tau - S_2(\tau))\big).
+\end{align*}
+Rearranging and taking expectations via~\eqref{eq:avg-expectation} yields~\eqref{eq:amgm-cone}.
+\end{proof}
+
+Both certificates include exactly $242$ feedback-arc-set cones of the form~\eqref{eq:amgm-cone}:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item \textbf{Group 2 ($236$ cones):} $22$ cones on $V \times \F_4^V$, $20$ on $T \times \F_4^T$, $105$ on $\lambda \times \F_4^\lambda$, and $89$ on $\beta \times \F_4^\beta$. Here the lower-order terms $\avg{h}{\tau}$ and $\avg{h \cdot S_2(\tau)}{\tau}$ are computed in $\F_5$ and lifted via $M_{5 \to 6}$, while the order-$6$ term $\avg{h \cdot \bchi_\tau}{\tau}$ is evaluated directly in $\F_6$.
+  \item \textbf{Group 3 ($6$ cones):} $h = \mathbf{1}_\tau$ on all $6$ sink order-$4$ types $t_{4,t}$ ($t \in \{6,12,22,24,27,31\}$), with all three terms evaluated directly in $\F_6$.
+\end{itemize}
+Because~\eqref{eq:amgm-cone} is linear in $(p, w, \mu)$ and exact affine in $c_0$, every feedback-arc-set cone preserves exact affineness in $c_0$.
+
+\section{Global Affine Monotonicity Without Bootstrapping}
+\label{sec:monotonicity}
+
+Combining all constraints from Section~\ref{sec:f6-formulation}---the $1{,}429$ signed out-regularity multipliers $b_g \in \Q$, the $43$ positive definite matrices $Q_m \in \Q^{d_m \times d_m}$ ($35$ main $\F_6$ SOS, $1$ lifted $\F_5$ SOS, $7$ Volec $\F_6$ WSOS), the $5{,}248$ nonnegative linear induction multipliers $y_j \in \Q_{\ge 0}$ ($4{,}549$ in $\F_6$ and $699$ in $\F_5$), and the $242$ nonnegative AM--GM triples $(p_i, w_i, \mu_i)$ with $4p_i w_i \ge \mu_i^2$---produces an explicit linear functional on $\R^{\F_6}$ parameterized by $c$:
+\begin{equation}
+\label{eq:cert-functional}
+F(c, H_h) \;=\; A_h \;+\; c\,B_h \qquad (H_h \in \F_6,\; h = 0, \dots, 6582),
+\end{equation}
+with rational coefficients $A_h, B_h \in \Q$. Every term in Section~\ref{sec:f6-formulation} is at most linear in $c$, so
+\[
+F''(c, H_h) \;\equiv\; 0 \qquad \text{identically for all } H_h \in \F_6.
+\]
+By Equations~\eqref{eq:out-reg-eqs}, \eqref{eq:main-sos}, \eqref{eq:wsos}, \eqref{eq:lin-ind}, \eqref{eq:cond3}, and Lemmas~\ref{lem:wsos-sound}--\ref{lem:ckls-cone}, any extremal out-regular limit $\Psi$ with density vector $\mathbf{r}_6 \in \Delta(\F_6)$ and true out-degree density $c_0$ must satisfy
+\begin{equation}
+\label{eq:sound-nonneg}
+F(c_0, \mathbf{r}_6) \;:=\; \sum_{h=0}^{6582} r_{6,h}\,F(c_0, H_h) \;\ge\; 0.
+\end{equation}
+
+\begin{proposition}[Global affine contradiction criterion]
+\label{prop:global-mono}
+Suppose a valid certificate functional $F(c, H_h) = A_h + c B_h$ satisfies
+\[
+F(c^*, H_h) \;<\; 0 \qquad \text{and} \qquad B_h \;=\; F'(c^*, H_h) \;\le\; 0 \qquad \text{for all } H_h \in \F_6.
+\]
+Then $c_0 < c^*$. Consequently, every finite oriented graph $D$ on $n \ge 1$ vertices with $\delta^+(D) \ge c^* n$ contains a directed triangle $C_3$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that a finite $C_3$-free oriented graph $D$ on $n \ge 1$ vertices satisfies $\delta^+(D) \ge c^* n$. By Proposition~\ref{prop:reduction}, there exists an extremal out-regular limit $\Psi$ with density vector $\mathbf{r}_6 \in \Delta(\F_6)$ and $c_0 \ge c^*$. For every $H_h \in \F_6$, since $c_0 - c^* \ge 0$ and $B_h \le 0$,
+\[
+F(c_0, H_h) \;=\; F(c^*, H_h) + (c_0 - c^*) B_h \;\le\; F(c^*, H_h) \;<\; 0.
+\]
+Taking the convex combination with $\mathbf{r}_6 \in \Delta(\F_6)$ yields
+\[
+F(c_0, \mathbf{r}_6) \;\le\; \max_{0 \le h \le 6582} F(c^*, H_h) \;<\; 0,
+\]
+contradicting~\eqref{eq:sound-nonneg}.
+\end{proof}
+
+\subsection{Obtaining Global Monotonicity in a Single Solve}
+
+In earlier flag algebra studies of the Caccetta--H\"aggkvist problem (such as~\cite{deVerclosThesis}), solving the SDP at a single fixed $c^*$ typically produces positive $c$-derivatives $B_h > 0$ on a subset of graphs, forcing one to certify a sequence of small intervals $[c_k, c_{k+1}]$ up to a previously established upper bound ($0.3465$). We avoid bootstrapping altogether by introducing primal cutting-plane columns during the untrusted floating-point SDP solve: for a selected subset $S \subset \F_6$ of graphs where $B_h$ tends to be positive ($|S| = 333$), we augment the primal normalization constraint from $\sum_j r_{5,j} = 1$ to
+\[
+\sum_{j=0}^{316} r_{5,j} \;+\; \alpha \sum_{i \in S} u_i \;=\; 1, \qquad u_i \ge 0 \;\; (i \in S),
+\]
+with $\alpha = 20$, where each nonnegative variable $u_i$ enters every $c$-dependent constraint multiplied by that constraint's exact $c$-derivative on graph $H_i$. Dual feasibility with objective $t^* > 0$ then enforces $B_h \le -\alpha t^* < 0$ (which after scaling $t^*$ to $\approx 1$ yields $B_h \le -20 < 0$) across all $6{,}583$ graphs in $\F_6$ in a single solve.
+
+To solve the resulting large-scale conic program ($7{,}476$ primal variables, $63{,}462$ constraints, $2.53 \times 10^6$ nonzeros, $66$ symmetry-reduced PSD cones, and $242$ rotated second-order cones), we coupled $\mathbf{r}_5 = M_{5 \to 6} \mathbf{r}_6$ via $317$ auxiliary variables (reducing lifted nonzeros from $2.2 \times 10^6$ to $35{,}622$), applied exact $\Aut(\sigma)$ block-diagonalization to \texttt{ne44} ($109 \to 63 + 46$) and all $32$ order-$4$ types (into $54$ irreducible blocks, reducing triangular PSD entries from $53{,}837$ to $38{,}284$), and solved with Clarabel's sparse \texttt{faer} $LDL^T$ interior-point solver~\cite{Clarabel2024} to duality gap $\approx 9 \times 10^{-13}$ in roughly $590\,\mathrm{s}$ ($5.2\,\mathrm{GB}$ peak RAM). We stress that the solver, symmetry reduction, and cutting-plane heuristics are strictly untrusted discovery tools: once a floating-point dual solution is found, every PSD block is averaged back into the unreduced standard flag basis and converted to exact integers, and the formal proof rests solely on the exact-rational verification described next.
+
+\section{Exact-Rational Certificates and Independent Zero-Shared-Code Audit}
+\label{sec:verification}
+
+\subsection{Certificate Encoding and Exact Arithmetic}
+
+Each certificate is stored as a compact gzipped JSON archive---namely \texttt{\small cert\_f6\_monotone\_\allowbreak ckls\_0.3385.json.gz} ($295.3\,\mathrm{KB}$) and \texttt{\small cert\_f6\_monotone\_\allowbreak css\_0.3387.json.gz} ($278.6\,\mathrm{KB}$)---with fixed integer scaling $D_L = 10^6$ and $D = D_L^2 = 10^{12}$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item Every one of the $43$ PSD matrices $Q_m$ is stored in the unreduced standard flag basis as an exact integer lower-triangular Cholesky factor $L_{\mathrm{int}}$ with strictly positive diagonal entries $L_{\mathrm{int}}[i,i] \ge 1$, defining $Q_m := (L_{\mathrm{int}} L_{\mathrm{int}}^T) / D$. No floating-point change-of-basis matrices appear anywhere in the certificates.
+  \item All $1{,}429$ signed out-regularity multipliers $b_g$, all $5{,}248$ nonnegative linear induction multipliers $y_j$, and all $242$ AM--GM triples $(p_i, w_i, \mu_i)$ are stored as exact arbitrary-precision integers scaled by $D = 10^{12}$.
+  \item All flag-algebra product and averaging counts on $\F_6$ share exact common denominator $6! = 720$, while $\F_5$ counts share denominator $5! = 120$ and lift via $6 M_{5 \to 6}$ directly into denominator $720$.
+\end{itemize}
+
+\subsection{Standalone Verification and Zero-Shared-Code Independent Audit}
+
+Verification is performed by two completely independent, zero-dependency, pure-Python codebases using only the Python standard library (\texttt{fractions.Fraction}):
+
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \textbf{Primary verifier (\texttt{verify\_f6\_exact.py}, $\approx 25\,\mathrm{s}$):} Re-enumerates $\F_6$, $\F_5$, $\F_4$, $\F_3$, and all $52$ rooted flag bases from scratch; verifies $1$-to-$1$ bijections with \texttt{f6\_basis\_graphs.json.gz}; forms $Q_{\mathrm{int}} = L_{\mathrm{int}} L_{\mathrm{int}}^T$ and verifies exact rational $LDL^T$ factorization and Sylvester's criterion on all $43$ PSD blocks; checks $4p_i w_i \ge \mu_i^2$ in exact integers on all $242$ cones; stress-tests $3$ exact-rational out-regular graphons; and evaluates $F(c^*, H_h)$ and $F'(c^*, H_h)$ in exact arbitrary-precision integers across all $6{,}583$ graphs.
+  \item \textbf{Zero-shared-code independent referee verifier} (\texttt{\small independent\_f6\_\allowbreak audit\_verifier.py}, $\approx 25\,\mathrm{s}$): Written completely from scratch using 2D tuple adjacency matrices (no bitmasks), independent canonicalization, direct SHA-256 verification via \texttt{hashlib}, exact textbook \texttt{math.perm}/\texttt{math.comb} denominators (no $720$ shortcut), and a \emph{blind} symmetric Schur-complement $LDL^T$ + Sylvester leading-principal-minor check executed directly on $Q_{\mathrm{int}} = L_{\mathrm{int}} L_{\mathrm{int}}^T$ without consulting $L_{\mathrm{int}}$ during factorization across all $43$ PSD blocks (including $89 \times 89$ \texttt{beta44} and $109 \times 109$ \texttt{ne44}). Both verifiers agree digit-for-digit on all $6{,}583$ basis graphs (Table~\ref{tab:cert-results}).
+  \item \textbf{Direct finite-digraph factor-$2$ and lift-scaling audit} (\texttt{\small test\_f6\_factor2\_and\_cones.py}, $\approx 1.6\,\mathrm{s}$): Constructs an $11$-vertex $C_3$-free oriented graph $D$ simultaneously realizing all $6$ sink order-$4$ types, $V$, $T$, $\beta$, and $\lambda$ with a common out-neighborhood inducing $C_4$ (containing $2$ unordered non-edges), and compares every one of the $242$ flag-algebra cone tensors against direct combinatorial averaging of $\gamma(D[X(F_0, \theta)]) / \binom{n-k}{2}$ as well as $M_{5 \to 6}\mathbf{r}_6 = \mathbf{r}_5$. All $242/242$ cones achieve exact rational ratio $1$.
+  \item \textbf{$17$-graphon individual-constraint stress test} (\texttt{\small adversarial\_f6\_stress\_test.py}, $\approx 62\,\mathrm{s}$): Rather than testing only the aggregate sum $F(c_g, \mathbf{r}_6) \ge 0$ (which could mask canceling errors), this suite evaluates \emph{every individual constraint} in exact \texttt{Fraction} arithmetic---all $1{,}429$ out-regularity equations ($= 0$), all $4{,}549$ $\F_6$ linear induction inequalities including all $32$ \texttt{p5} inequalities ($\ge 0$), all $699$ $\F_5$ linear induction inequalities ($\ge 0$), exact rational PSD-ness of all $7$ Volec WSOS moment matrices, positivity of all $36$ main SOS quadratic forms, and exact validity of all $242$ feedback-arc-set cones---across $17$ distinct exact-rational out-regular $C_3$-free graphons spanning iterated circulants, boundary $\Phi(F_0) = 0$ blow-ups, asymmetric multi-block hybrids, non-vertex-transitive unequally weighted constructions with non-constant in-degrees, high-in-degree sinks ($d^-_{\max} = 5$), and top-level zero-in-degree sources (Table~\ref{tab:graphons}). Every single constraint passed with zero violations across all $17$ graphons.
+\end{enumerate}
+
+\begin{table}[tbp]
+\centering
+\caption{Exact-rational verification results (zero tolerance, identical across both independent verifiers).}
+\label{tab:cert-results}
+\renewcommand{\arraystretch}{1.14}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.8cm}cc@{}}
+\toprule
+Verification Metric & Theorem~\ref{thm:ckls} (CKLS 2015) & Theorem~\ref{thm:css} (Pure CSS 2008) \\
+\midrule
+Certificate file & \texttt{cert\_f6\_monotone\_ckls\_0.3385.json.gz} & \texttt{cert\_f6\_monotone\_css\_0.3387.json.gz} \\
+Compressed size & $295.3\,\mathrm{KB}$ & $278.6\,\mathrm{KB}$ \\
+Certified threshold $c^*$ & $677/2000 = 0.3385$ & $3387/10000 = 0.3387$ \\
+Feedback-arc-set constant $\beta_{\mathrm{const}}$ & $1077/1250 = 0.8616$ & $1$ \\
+Basis bijections ($|\F_6|=6{,}583$, $52$ bases) & $100\%$ exact & $100\%$ exact \\
+Blind Schur $LDL^T$ + Sylvester ($43$ blocks) & $43/43$ PASS ($\min D_i = 2.820{\times}10^{-4}$) & $43/43$ PASS ($\min D_i = 2.808{\times}10^{-4}$) \\
+Exact integer AM--GM ($242$ cones) & $242/242$ PASS & $242/242$ PASS \\
+$\max_{h \in \F_6} F(c^*, H_h)$ & $-0.9937948595 < 0$ ($H_{3408}$) & $-0.9970850223 < 0$ ($H_{3408}$) \\
+$\min_{h \in \F_6} F(c^*, H_h)$ & $-26255.0149$ & $-15757.8738$ \\
+$\max_{h \in \F_6} F'(c^*, H_h)$ & $-30.2908036166 < 0$ ($H_{2379}$) & $-22.2562582320 < 0$ ($H_{2342}$) \\
+$F''(c, H_h)$ & $0$ (exact affine) & $0$ (exact affine) \\
+Violations across all $6{,}583$ graphs & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Summary of the $17$-graphon individual-constraint adversarial stress test (exact \texttt{Fraction} arithmetic; zero violations on every constraint family across all $17$ constructions).}
+\label{tab:graphons}
+\renewcommand{\arraystretch}{1.1}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}rlccccccc@{}}
+\toprule
+\# & Graphon Construction & $c_g$ & Supp. & \texttt{p5} & Out-Reg & Lin$_6$/$_5$ & WSOS & SOS/CKLS \\
+\midrule
+1 & Iterated $C_4$ & $1/3$ & $553$ & $25/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+2 & Iterated $C_7(1,2)$ & $1/3$ & $666$ & $26/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+3 & Iterated $C_{10}(1,2,3)$ & $1/3$ & $674$ & $26/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+4 & Iterated $C_{13}(1,2,3,4)$ & $1/3$ & $674$ & $26/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+5 & Iterated $C_5(1)$ & $1/4$ & $611$ & $25/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+6 & Non-iterated $C_4$ ($\Phi(F_0) \equiv 0$) & $1/4$ & $19$ & $1/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+7 & Non-iterated $C_7(1,2)$ & $2/7$ & $95$ & $4/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+8 & Hybrid $C_4[\text{iter-}C_4, C_7, C_{10}, C_{13}]$ & $1/3$ & $674$ & $26/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+9 & Hybrid $C_4[\text{iter-}C_4, C_4, C_{13}, C_{13}]$ & $1/3$ & $674$ & $26/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+10 & Non-VT asym.\ $G_8$ ($1$ int.\ edge), non-iter. & $1/4$ & $135$ & $4/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+11 & Non-VT asym.\ $G_8$ ($1$ int.\ edge), iterated & $2/7$ & $864$ & $28/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+12 & Non-VT asym.\ $G_{8b}$ ($2$ int.\ edges), non-iter. & $1/4$ & $189$ & $4/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+13 & Non-VT asym.\ $G_{8b}$ ($2$ int.\ edges), iterated & $2/7$ & $881$ & $28/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+14 & Weighted asym.\ $G_6^{\mathrm{wt}}$ ($d^- \in \{\frac{1}{12},\frac{1}{4},\frac{5}{12}\}$) & $1/4$ & $135$ & $4/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+15 & Weighted asym.\ $G_8^{\mathrm{wt}}$ ($d^- \in \{\frac{1}{6},\frac{1}{4},\frac{1}{3}\}$) & $1/4$ & $135$ & $4/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+16 & High-in-degree sink $G_{12}$ ($d^-_{\max}=5, d^-_{\min}=1$) & $1/4$ & $245$ & $7/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+17 & Iterated $G_5{+}\text{src}$ (top-level $d^-=0$ sources) & $1/4$ & $738$ & $27/32$ & $0$ err & $0/0$ & $7/7$ PSD & $0/0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Archival Integrity (SHA-256 Checksums)}
+
+To ensure long-term reproducibility, the four core proof artifacts are locked by the following SHA-256 cryptographic digests (recorded in \texttt{SHA256SUMS.txt}):
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Filename & SHA-256 Digest \\
+\midrule
+\texttt{cert\_f6\_monotone\_ckls\_0.3385.json.gz} & \texttt{35a64c128c5b86588e79cc19e5402bf845b8f9cc0513e2128da04273b5a90106} \\
+\texttt{cert\_f6\_monotone\_css\_0.3387.json.gz}  & \texttt{8aa4f9764e6f0233e728aff9900c9e261a944b6c189abc26fd9b959b8a55f5bc} \\
+\texttt{f6\_basis\_graphs.json.gz}               & \texttt{6ae33dffdedb2f21d28abc1be6a9cbde1daa0b4c0025854c44a5de848a796967} \\
+\texttt{verify\_f6\_exact.py}                    & \texttt{770efdfb207457b45c9924a1325b7fd24e27c8b090e7c1420b0c08d89d9ed454} \\
+\bottomrule
+\end{tabular}
+\end{center}
+A reader can reproduce the complete verification of both Theorems~\ref{thm:ckls} and~\ref{thm:css} on any standard Python~3 installation via:
+\begin{verbatim}
+sha256sum -c SHA256SUMS.txt
+python3 verify_f6_exact.py cert_f6_monotone_ckls_0.3385.json.gz \
+                           cert_f6_monotone_css_0.3387.json.gz
+python3 independent_audit/independent_f6_audit_verifier.py
+\end{verbatim}
+\emph{(Note: A minor docstring comment in \texttt{verify\_f6\_exact.py} writes ``$34 + 1 + 7 = 42$ blocks'' instead of the actual $35 + 1 + 7 = 43$ PSD blocks checked by the code; the file is preserved unmodified to keep its SHA-256 digest intact, and the independent verifier explicitly logs all $43/43$ blocks.)}
+
+\section{Concluding Remarks}
+\label{sec:conclusion}
+
+Theorems~\ref{thm:ckls} and~\ref{thm:css} narrow the gap between the best certified unconditional upper bound on the Caccetta--H\"aggkvist triangle threshold and the conjectured value $1/3$ to $0.0051\overline{6}$ (under CKLS 2015) and $0.0053\overline{6}$ (under pure CSS 2008), while providing for the first time compact, public, exact-rational, globally affine monotone $\F_6$ certificates verifiable in under half a minute with zero third-party dependencies.
+
+Three natural directions emerge for future work:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Formal proof-assistant verification:} Because both certificates are under $300\,\mathrm{KB}$ compressed, use unreduced integer Cholesky factors with no floating-point representation bases, and verify via exact integer arithmetic over $720 \times 10^{12}$, they are well suited for end-to-end kernel verification in interactive theorem provers such as Lean~4.
+  \item \textbf{Tighter feedback-arc-set constants:} Floating-point sensitivity indicates that our current $\F_6$ system lies near $0.33842$ under $\beta_{\mathrm{const}} = 0.8616$ and $0.33852$ under $\beta_{\mathrm{const}} = 1$. Any progress toward the Chudnovsky--Seymour--Sullivan conjecture $\beta(G) \le \frac{1}{2}\gamma(G)$ would immediately tighten the $242$ feedback-arc-set cones without enlarging the flag algebra order.
+  \item \textbf{Higher-order or richer weighted SOS relaxations:} Incorporating additional order-$4$ weighted SOS blocks or moving to partial order-$7$ constraints, combined with exact finite SAT/ILP searches beyond the new analytical ceilings $n = 127$ ($n \equiv 1 \pmod 3$) and $n = 62$ ($n \equiv 2 \pmod 3$), could further close the remaining margin toward $1/3$.
+\end{enumerate}
+
+\section*{Acknowledgments and Methodology Disclosure}
+
+AI-assisted coding and mathematical reasoning tools were used during this project to assist with the flag-algebra semidefinite programming search, solver engineering, software implementation of the verifiers, and adversarial auditing. In keeping with the standards of computer-assisted mathematics, the validity of Theorems~\ref{thm:ckls} and~\ref{thm:css} does not depend on any AI system or numerical optimization software: every mathematical claim rests exclusively on standard published lemmas~\cite{Razborov2007,CSS2008,CKLS2015,HKN2017} together with the self-contained exact-rational certificates independently verified with zero numerical tolerance by zero-dependency pure-Python rational arithmetic.
+
+\begin{thebibliography}{99}
+
+\bibitem{BaiThesis}
+Y.~Bai, \emph{Paths and Cycles in Digraphs and Edge-Colored Graphs}, Ph.D.\ dissertation, 2014, \texttt{doi:10.70675/c617000fzb2b7z4dbdz999ez19eabb37504f}.
+
+\bibitem{Bondy1997}
+J.~A.~Bondy, Counting subgraphs: a new approach to the Caccetta--H\"aggkvist conjecture, \emph{Discrete Mathematics} \textbf{165/166} (1997), 71--80.
+
+\bibitem{CH1978}
+L.~Caccetta and R.~H\"aggkvist, On minimal digraphs with given girth, \emph{Congressus Numerantium} \textbf{XXI} (1978), 181--187.
+
+\bibitem{CKLS2015}
+G.~Chen, J.~Karson, D.~Liu, and J.~Shen, On the Caccetta--H\"aggkvist conjecture and feedback arc sets in $3$-free oriented graphs, \emph{Electronic Journal of Linear Algebra} \textbf{29} (2015), \texttt{doi:10.13001/1081-3810.1947}, \texttt{arXiv:0909.2468}.
+
+\bibitem{ChengKeevash2024}
+Y.~Cheng and P.~Keevash, Caccetta--H\"aggkvist conjecture for oriented graphs, \texttt{arXiv:2402.16776v4} (2024).
+
+\bibitem{CSS2008}
+M.~Chudnovsky, P.~Seymour, and B.~D.~Sullivan, Cycles in dense digraphs, \emph{Combinatorica} \textbf{28} (2008), 1--18, \texttt{arXiv:math/0702147}.
+
+\bibitem{deVerclosThesis}
+R.~de~Joannis~de~Verclos, \emph{Extremal Problems in Graphs and Digraphs}, Ph.D.\ dissertation, \texttt{doi:10.70675/18e21399zb99cz47cbza639z9b482c5c9729}.
+
+\bibitem{Clarabel2024}
+P.~J.~Goulart and Y.~Chen, Clarabel: An interior-point solver for conic programs with quadratic objectives, \texttt{arXiv:2405.12762} (2024).
+
+\bibitem{GrzesikVolec2023}
+A.~Grzesik and J.~Volec, Extremal problems for oriented graphs, \emph{International Mathematics Research Notices} (2023).
+
+\bibitem{HHK2007}
+P.~Hamburger, P.~Haxell, and A.~Kostochka, On directed triangles in digraphs, \emph{Electronic Journal of Combinatorics} \textbf{14} (2007), \#N19.
+
+\bibitem{HKN2017}
+J.~Hladk\'y, D.~Kr\'al', and S.~Norin, Counting flags in triangle-free digraphs, \emph{Combinatorica} \textbf{37} (2017), 49--76, \texttt{arXiv:0908.2791v4}.
+
+\bibitem{Lichiardopol2010}
+N.~Lichiardopol, Proof of the Caccetta--H\"aggkvist conjecture for oriented graphs with bounded minimum in- and out-degrees, \emph{Discrete Mathematics} \textbf{310} (2010).
+
+\bibitem{Razborov2007}
+A.~A.~Razborov, Flag algebras, \emph{Journal of Symbolic Logic} \textbf{72} (2007), 1239--1282.
+
+\bibitem{Shen1998}
+J.~Shen, Directed triangles in digraphs, \emph{Journal of Combinatorial Theory, Series B} \textbf{74} (1998), 405--407.
+
+\end{thebibliography}
+
+\end{document}
