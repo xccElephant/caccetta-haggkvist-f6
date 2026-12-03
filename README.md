@@ -1,8 +1,9 @@
 # Exact-Rational Order-6 Flag Algebra Certificates for the Caccetta-Haggkvist Conjecture (`0.3385` CKLS / `0.3387` Pure CSS)
 
-**Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`)  
+**Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID [`0009-0000-3310-5528`](https://orcid.org/0009-0000-3310-5528))  
+**Zenodo DOI:** [`doi:10.5281/zenodo.24792731`](https://doi.org/10.5281/zenodo.24792731) (Concept DOI: [`10.5281/zenodo.24792730`](https://doi.org/10.5281/zenodo.24792730))  
 **Preprint:** [`aiXiv:2612.01073`](https://aixiv.online/abs/2612.01073) · [`paper/caccetta_haggkvist_f6.pdf`](paper/caccetta_haggkvist_f6.pdf) ([LaTeX source](paper/caccetta_haggkvist_f6.tex))  
-**Archival Release:** [`v1.0.0`](https://github.com/xccElephant/caccetta-haggkvist-f6/releases/tag/v1.0.0) *(a Zenodo DataCite DOI mirror will also be added once minted)*
+**Archival Release:** [`v1.0.0`](https://github.com/xccElephant/caccetta-haggkvist-f6/releases/tag/v1.0.0) · [Zenodo Record `24792731`](https://zenodo.org/records/24792731)
 
 This repository archives two self-contained, exact-rational, globally affine monotone flag algebra certificates on the full order-6 triangle-free oriented-graph basis $\mathcal{F}_6$ ($6{,}583$ unlabeled graphs), together with two independent zero-dependency pure-Python exact verifiers and an adversarial audit suite.
 
@@ -73,8 +74,10 @@ AI-assisted coding and mathematical reasoning tools assisted with the flag-algeb
   title        = {Improved Out-Degree Density Thresholds for the Caccetta--H\"aggkvist Conjecture via Exact-Rational Order-6 Flag Algebra Certificates},
   year         = {2026},
   month        = dec,
-  howpublished = {\url{https://aixiv.online/abs/2612.01073}},
-  note         = {aiXiv:2612.01073; archival code and certificates at \url{https://github.com/xccElephant/caccetta-haggkvist-f6/releases/tag/v1.0.0}}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24792731},
+  url          = {https://doi.org/10.5281/zenodo.24792731},
+  note         = {Concept DOI: 10.5281/zenodo.24792730; aiXiv:2612.01073 (\url{https://aixiv.online/abs/2612.01073}); code and certificates at \url{https://github.com/xccElephant/caccetta-haggkvist-f6/releases/tag/v1.0.0}}
 }
 ```
 
