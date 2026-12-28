@@ -2,10 +2,11 @@
   "title": "Improved Out-Degree Density Thresholds for the Caccetta-Haggkvist Conjecture via Exact-Rational Order-6 Flag Algebra Certificates (0.3385 CKLS / 0.3387 Pure CSS)",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-01",
+  "publication_date": "2026-12-27",
   "creators": [
     {
-      "name": "Xiang, Chucheng"
+      "name": "Xiang, Chucheng",
+      "orcid": "0009-0000-3310-5528"
     }
   ],
   "description": "Self-contained exact-rational, globally affine monotone order-6 flag algebra (F_6, 6,583 unlabeled graphs) certificates, LaTeX/PDF preprint, and dual independent zero-dependency pure-Python exact verifiers proving two unconditional out-degree density thresholds for the Caccetta-Haggkvist triangle conjecture valid for all finite n >= 1: (1) delta^+(D) >= (677/2000)n = 0.3385n implies C_3 under the published Chen-Karson-Liu-Shen (2015) feedback-arc-set bound beta <= 0.8616*gamma (implying the exact conjecture for all n = 1 (mod 3) up to n <= 127 and n = 2 (mod 3) up to n <= 62); and (2) delta^+(D) >= (3387/10000)n = 0.3387n implies C_3 under the pure Chudnovsky-Seymour-Sullivan (2008) bound beta <= gamma (implying the exact conjecture for n = 1 (mod 3) up to n <= 124 and n = 2 (mod 3) up to n <= 62). Both certificates verify with zero numerical tolerance in ~25 seconds using only the Python 3 standard library.",
@@ -39,6 +40,6 @@
   "license": "CC-BY-4.0",
   "access_right": "open",
   "language": "eng",
-  "version": "1.0.0",
-  "notes": "Code and verification scripts are licensed under MIT; manuscript and certificate datasets are licensed under CC-BY-4.0. AI coding and reasoning tools assisted with SDP search, software implementation, and adversarial auditing; all theorems rest exclusively on standard published lemmas and exact-rational certificates verified with zero tolerance in pure Python."
+  "version": "1.1.0",
+  "notes": "Code and verification scripts are licensed under MIT; manuscript and certificate datasets are licensed under CC-BY-4.0. All theorems rest exclusively on standard published lemmas and self-contained exact-rational certificates verified with zero numerical tolerance in pure Python."
 }

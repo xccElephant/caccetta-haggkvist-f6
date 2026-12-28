@@ -31,36 +31,52 @@ from fractions import Fraction
 CERT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def require(cond, msg="Verification check failed"):
+    if not cond:
+        raise ValueError(msg)
+
+
 def verify_sha256_manifest():
     manifest_path = os.path.join(CERT_DIR, "SHA256SUMS.txt")
     with open(manifest_path, "r", encoding="utf-8") as f:
         lines = [ln.strip() for ln in f if ln.strip()]
     checked = []
+    seen = set()
     for ln in lines:
-        expected_hex, fname = ln.split()
+        parts = ln.split()
+        require(len(parts) == 2, f"Malformed SHA256SUMS.txt line: {ln!r}")
+        expected_hex, fname = parts
         fpath = os.path.join(CERT_DIR, fname)
         h = hashlib.sha256()
         with open(fpath, "rb") as bf:
             for chunk in iter(lambda: bf.read(65536), b""):
                 h.update(chunk)
         got = h.hexdigest()
-        assert got == expected_hex, f"SHA-256 mismatch on {fname}: {got} != {expected_hex}"
+        require(got == expected_hex, f"SHA-256 mismatch on {fname}: {got} != {expected_hex}")
         checked.append((fname, got))
+        seen.add(fname)
+    expected_files = {
+        "cert_f6_monotone_ckls_0.3385.json.gz",
+        "cert_f6_monotone_css_0.3387.json.gz",
+        "f6_basis_graphs.json.gz",
+        "verify_f6_exact.py",
+    }
+    require(expected_files.issubset(seen), f"SHA256SUMS.txt missing required files: {expected_files - seen}")
     return checked
 
 
 def make_mat(n, edge_list):
     mat = [[0] * n for _ in range(n)]
     for u, v in edge_list:
-        assert 0 <= u < n and 0 <= v < n and u != v
-        assert mat[u][v] == 0 and mat[v][u] == 0, f"Duplicate or 2-cycle on {(u, v)}"
+        require(0 <= u < n and 0 <= v < n and u != v, f"Invalid edge {(u, v)} for n={n}")
+        require(mat[u][v] == 0 and mat[v][u] == 0, f"Duplicate or 2-cycle on {(u, v)}")
         mat[u][v] = 1
     for a in range(n):
         for b in range(n):
             if mat[a][b]:
                 for c in range(n):
                     if mat[b][c] and mat[c][a]:
-                        raise AssertionError(f"Directed C3 found: {a}->{b}->{c}->{a}")
+                        raise ValueError(f"Directed C3 found: {a}->{b}->{c}->{a}")
     return tuple(tuple(row) for row in mat)
 
 
@@ -142,12 +158,13 @@ def check_bijection(n, k, root_mat, json_edges_list, label):
     mats = [make_mat(n, edges) for edges in json_edges_list]
     key_to_idx = {}
     for idx, m in enumerate(mats):
-        assert sub_mat(m, range(k)) == root_mat, f"{label}[{idx}] root mismatch"
+        require(sub_mat(m, range(k)) == root_mat, f"{label}[{idx}] root mismatch")
         ck = canonical_key(m, k)
-        assert ck not in key_to_idx, f"{label} duplicate at {idx}"
+        require(ck not in key_to_idx, f"{label} duplicate at {idx}")
         key_to_idx[ck] = idx
-    assert set(key_to_idx.keys()) == set(expected.keys()), (
-        f"{label} bijection mismatch: got {len(key_to_idx)}, expected {len(expected)}"
+    require(
+        set(key_to_idx.keys()) == set(expected.keys()),
+        f"{label} bijection mismatch: got {len(key_to_idx)}, expected {len(expected)}",
     )
     return mats, key_to_idx
 
@@ -165,10 +182,10 @@ def blind_schur_ldlt_sylvester(L_rows, D_L, name):
     m = len(L_rows)
     D = D_L * D_L
     for i in range(m):
-        assert len(L_rows[i]) == i + 1, f"{name}: bad row length at {i}"
+        require(len(L_rows[i]) == i + 1, f"{name}: bad row length at {i}")
         for j in range(i + 1):
-            assert isinstance(L_rows[i][j], int), f"{name}: non-int entry"
-        assert L_rows[i][i] >= 1, f"{name}: diagonal <= 0 at {i}"
+            require(type(L_rows[i][j]) is int, f"{name}: non-int entry")
+        require(L_rows[i][i] >= 1, f"{name}: diagonal <= 0 at {i}")
 
     # Form Q_int = L_int @ L_int^T
     Q_int = [[0] * m for _ in range(m)]
@@ -191,7 +208,7 @@ def blind_schur_ldlt_sylvester(L_rows, D_L, name):
     L_blind_num = [[0] * m for _ in range(m)]
     for k in range(m):
         piv = M[k][k]
-        assert piv > 0, f"{name}: blind Schur pivot <= 0 at k={k}: {piv}"
+        require(piv > 0, f"{name}: blind Schur pivot <= 0 at k={k}: {piv}")
         pivots_int.append(piv)
         L_blind_num[k][k] = piv
         col_k = [M[i][k] for i in range(m)]
@@ -208,7 +225,7 @@ def blind_schur_ldlt_sylvester(L_rows, D_L, name):
                 if cj == 0:
                     continue
                 prod = ci * cj
-                assert prod % piv == 0, f"{name}: unexpected non-integer Schur update at ({k},{i},{j})"
+                require(prod % piv == 0, f"{name}: unexpected non-integer Schur update at ({k},{i},{j})")
                 Mi[j] -= prod // piv
                 if i != j:
                     M[j][i] = Mi[j]
@@ -223,7 +240,7 @@ def blind_schur_ldlt_sylvester(L_rows, D_L, name):
             for k in range(i + 1):
                 if L_blind_num[i][k] and L_blind_num[j][k]:
                     num_check += Fraction(L_blind_num[i][k] * L_blind_num[j][k], pivots_int[k])
-            assert num_check == Q_int[i][j], f"{name}: blind LDL^T reconstruction failed at ({i},{j})"
+            require(num_check == Q_int[i][j], f"{name}: blind LDL^T reconstruction failed at ({i},{j})")
 
     min_D_diag = Fraction(min(pivots_int), D)
     return Q_int, min_D_diag
@@ -245,7 +262,7 @@ def main():
     F4_mats, F4_map = check_bijection(4, 0, (), basis["F4"], "F4")
     F3_mats, F3_map = check_bijection(3, 0, (), basis["F3"], "F3")
     nH6, nH5 = len(F6_mats), len(F5_mats)
-    assert nH6 == 6583 and nH5 == 317 and len(F4_mats) == 32 and len(F3_mats) == 6
+    require(nH6 == 6583 and nH5 == 317 and len(F4_mats) == 32 and len(F3_mats) == 6, "Unexpected unrooted basis sizes")
 
     lam_mat = ((0,),)
     beta_mat = ((0, 0), (1, 0))  # 1 -> 0
@@ -255,13 +272,13 @@ def main():
     F3_lam, map3_lam = check_bijection(3, 1, lam_mat, basis["F3_lam"], "F3_lam")
     F4_lam, map4_lam = check_bijection(4, 1, lam_mat, basis["F4_lam"], "F4_lam")
     F5_lam, map5_lam = check_bijection(5, 1, lam_mat, basis["F5_lam"], "F5_lam")
-    assert (len(F2_lam), len(F3_lam), len(F4_lam), len(F5_lam)) == (3, 14, 105, 1429)
+    require((len(F2_lam), len(F3_lam), len(F4_lam), len(F5_lam)) == (3, 14, 105, 1429), "Unexpected lambda basis sizes")
 
     F3_beta, map3_beta = check_bijection(3, 2, beta_mat, basis["F3_beta"], "F3_beta")
     F4_beta, map4_beta = check_bijection(4, 2, beta_mat, basis["F4_beta"], "F4_beta")
     F5_beta, map5_beta = check_bijection(5, 2, beta_mat, basis["F5_beta"], "F5_beta")
     F4_ne, map4_ne = check_bijection(4, 2, ne_mat, basis["F4_ne"], "F4_ne")
-    assert (len(F3_beta), len(F4_beta), len(F5_beta), len(F4_ne)) == (8, 89, 1621, 109)
+    require((len(F3_beta), len(F4_beta), len(F5_beta), len(F4_ne)) == (8, 89, 1621, 109), "Unexpected beta/ne basis sizes")
 
     t3_info = []
     for t, item in enumerate(basis["t3"]):
@@ -293,10 +310,10 @@ def main():
         sig = t3_info[wt][0]
         if wkind == "sink":
             sinks = [r0 for r0 in range(3) if sum(sig[r][r0] for r in range(3) if r != r0) == 2]
-            assert len(sinks) == 1, f"WSOS {wname}: type t3_{wt} does not have a sink!"
+            require(len(sinks) == 1, f"WSOS {wname}: type t3_{wt} does not have a sink!")
             print(f"  [WSOS OK] {wname:18s}: t3_{wt} has sink r0={sinks[0]} (indeg 2) -> f(sigma) >= 0 a.s.")
         else:
-            assert sig[wa][wb] == 1, f"WSOS {wname}: directed edge {wa}->{wb} NOT present in t3_{wt}!"
+            require(sig[wa][wb] == 1, f"WSOS {wname}: directed edge {wa}->{wb} NOT present in t3_{wt}!")
             print(f"  [WSOS OK] {wname:18s}: t3_{wt} has directed edge {wa}->{wb} -> pi(f(beta)) >= 0 a.s.")
 
     # 2. Verify all 6 sink order-4 types have sink r0 with N^+(r0) <= S2 u F0
@@ -309,12 +326,12 @@ def main():
             t4_sink_idx.append(t)
             S2 = {i for i, m in enumerate(f5) if all(m[4][r] == 0 for r in range(4)) and not all(m[r][4] == 1 for r in range(4))}
             F0_list = [i for i, m in enumerate(f5) if all(m[r][4] == 1 for r in range(4))]
-            assert len(F0_list) == 1
+            require(len(F0_list) == 1, f"t4_{t}: expected unique F0 flag")
             F0 = F0_list[0]
             Nplus = {i for i, m in enumerate(f5) if m[r0][4] == 1}
-            assert Nplus.issubset(S2 | {F0}), f"FATAL: t4_{t} sink property failed!"
+            require(Nplus.issubset(S2 | {F0}), f"FATAL: t4_{t} sink property failed!")
             t4_sink_S2_F0[t] = (S2, F0)
-    assert len(t4_sink_idx) == 6
+    require(len(t4_sink_idx) == 6, f"Expected 6 sink order-4 types, got {len(t4_sink_idx)}")
     print(f"  [t4 sinks OK] All 6 sink order-4 types {t4_sink_idx} verified N^+(r0) <= S2 u F0.")
 
     # 3. Verify all 32 order-5 indeg-4 types (p5_0..31) are C3-free with vertex 0 of in-degree 4
@@ -329,9 +346,9 @@ def main():
         tmat5 = tuple(tuple(r) for r in mat5)
         # Verify C3-free and vertex 0 has in-degree 4
         make_mat(5, [(u, v) for u in range(5) for v in range(5) if tmat5[u][v]])
-        assert sum(tmat5[r][0] for r in range(1, 5)) == 4
+        require(sum(tmat5[r][0] for r in range(1, 5)) == 4, f"p5_{t}: vertex 0 indeg != 4")
         sig5_to_p5[tmat5] = t
-    assert len(sig5_to_p5) == 32
+    require(len(sig5_to_p5) == 32, f"Expected 32 p5 types, got {len(sig5_to_p5)}")
     print("  [p5 OK] All 32 order-5 in-degree-4 types verified C3-free with vertex 0 of in-degree 4.")
 
     # 4. Verify beta & t3_{2,5} sink properties
@@ -340,7 +357,7 @@ def main():
     idx_gamma = map2_lam[canonical_key(((0, 0), (0, 0)), 1)]
     beta_S2 = {i for i, m in enumerate(F3_beta) if m[2][0] == 0 and m[2][1] == 0 and not (m[0][2] == 1 and m[1][2] == 1)}
     beta_F0 = [i for i, m in enumerate(F3_beta) if m[0][2] == 1 and m[1][2] == 1][0]
-    assert {i for i, m in enumerate(F3_beta) if m[0][2] == 1}.issubset(beta_S2 | {beta_F0})
+    require({i for i, m in enumerate(F3_beta) if m[0][2] == 1}.issubset(beta_S2 | {beta_F0}), "beta sink property failed")
     idx_chibar_beta = [i for i, m in enumerate(F4_beta) if m[0][2] and m[1][2] and m[0][3] and m[1][3] and not m[2][3] and not m[3][2]][0]
 
     t3_S2_F0 = {}
@@ -350,7 +367,7 @@ def main():
         r0 = [r for r in range(3) if sum(sig[u][r] for u in range(3) if u != r) == 2][0]
         S2 = {i for i, m in enumerate(f4) if all(m[3][r] == 0 for r in range(3)) and not all(m[r][3] == 1 for r in range(3))}
         F0 = [i for i, m in enumerate(f4) if all(m[r][3] == 1 for r in range(3))][0]
-        assert {i for i, m in enumerate(f4) if m[r0][3] == 1}.issubset(S2 | {F0})
+        require({i for i, m in enumerate(f4) if m[r0][3] == 1}.issubset(S2 | {F0}), f"t3_{t} sink property failed")
         chi = [i for i, m in enumerate(f5) if all(m[r][3] and m[r][4] for r in range(3)) and not m[3][4] and not m[4][3]][0]
         t3_S2_F0[t] = (S2, F0)
         t3_chi5[t] = chi
@@ -478,12 +495,12 @@ def main():
             for j in range(nf):
                 if j not in T_set and j not in R:
                     for i in T:
-                        assert not out_r[i].isdisjoint(in_r[j]), "FATAL: cond3 R(T) unsound!"
+                        require(not out_r[i].isdisjoint(in_r[j]), "FATAL: cond3 R(T) unsound!")
             if len(T) + len(R) == nf:
                 continue
             notT = [j for j in range(nf) if j not in T_set]
             for h_idx in T:
-                assert h_idx in T_set
+                require(h_idx in T_set, "cond3 multiplier h not in T")
                 f5_lin_by_desc[f"cond3_t{t}_T{len(T)}_h{h_idx}_m{mask_bits}"] = (
                     [sum(P44[h_idx][j][h] for j in R) for h in range(nH5)],
                     [-sum(P44[h_idx][j][h] for j in notT) for h in range(nH5)],
@@ -503,7 +520,7 @@ def main():
     for g in range(len(F4_beta)):
         G2_vt5.append(S5_beta4[g])
         G2_vs5.append([sum(P5_beta43[g][i][h] for i in beta_S2) for h in range(nH5)])
-    assert len(G2_vt5) == 236
+    require(len(G2_vt5) == 236, f"Expected 236 Group 2 cones, got {len(G2_vt5)}")
 
     # M_{5->6}: exact Fraction matrix entries (h5, Fraction(cnt, 6))
     M_5to6 = []
@@ -517,7 +534,7 @@ def main():
                 h5 = F5_map[canonical_key(sm, 0)]
                 c_f5[sm] = h5
             cnts[h5] = cnts.get(h5, 0) + 1
-        assert sum(cnts.values()) == 6
+        require(sum(cnts.values()) == 6, "M_{5->6} row count != 6")
         M_5to6.append([(h5, Fraction(cnt, 6)) for h5, cnt in cnts.items()])
     print(f"  Textbook F_5 tensors & M_{{5->6}} built in {time.time()-t1:.2f}s.")
 
@@ -536,7 +553,12 @@ def main():
         b_frac = Fraction(raw["beta"][0], raw["beta"][1])
         D_L = int(raw["D_L"])
         D = int(raw["D"])
-        assert D == D_L * D_L and D > 0
+        require(D == D_L * D_L and D > 0, f"{fname}: invalid D/D_L")
+
+        expected_sos_names = {"e33", "beta44", "ne44"} | {f"t4_{t}" for t in range(32)}
+        expected_wsos_names = {spec[0] for spec in WSOS_SPECS}
+        require(set(raw["L_f6_sos"].keys()) == expected_sos_names, f"{fname}: unexpected L_f6_sos keys")
+        require(set(raw["L_f6_wsos"].keys()) == expected_wsos_names, f"{fname}: unexpected L_f6_wsos keys")
 
         Q_f6_sos = {}
         min_piv = None
@@ -552,29 +574,29 @@ def main():
             Q_wsos[wname] = Q_int
             min_piv = min(min_piv, mp)
         n_psd = len(Q_f6_sos) + 1 + len(Q_wsos)
-        assert n_psd == 43
+        require(n_psd == 43, f"{fname}: expected 43 PSD blocks, got {n_psd}")
 
         b_int = raw["out_reg_b"]
-        assert len(b_int) == 1429
+        require(len(b_int) == 1429 and all(type(x) is int for x in b_int), f"{fname}: invalid out_reg_b")
         y6 = [0] * 4549
         for idx, val in raw["lin_f6_nz"]:
-            assert isinstance(val, int) and val >= 0
+            require(type(idx) is int and 0 <= idx < 4549 and type(val) is int and val >= 0, f"{fname}: invalid lin_f6_nz[{idx}]")
             y6[idx] = val
         y5_list = []
         for idx5, desc, val in raw["lin_f5_nz"]:
-            assert isinstance(val, int) and val >= 0 and desc in f5_lin_by_desc
+            require(type(val) is int and val >= 0 and desc in f5_lin_by_desc, f"{fname}: invalid lin_f5_nz[{desc}]")
             y5_list.append((desc, val))
         g2_active = []
         for idx, pi, wi, mui in raw["ckls_g2"]:
-            assert all(isinstance(x, int) and x >= 0 for x in (pi, wi, mui))
-            assert 4 * pi * wi >= mui * mui, f"AM-GM violated on g2[{idx}]"
+            require(all(type(x) is int and x >= 0 for x in (pi, wi, mui)), f"{fname}: invalid g2[{idx}]")
+            require(4 * pi * wi >= mui * mui, f"AM-GM violated on g2[{idx}]")
             g2_active.append((idx, pi, wi, mui))
         g3_active = []
         for idx, pi, wi, mui in raw["ckls_g3"]:
-            assert all(isinstance(x, int) and x >= 0 for x in (pi, wi, mui))
-            assert 4 * pi * wi >= mui * mui, f"AM-GM violated on g3[{idx}]"
+            require(all(type(x) is int and x >= 0 for x in (pi, wi, mui)), f"{fname}: invalid g3[{idx}]")
+            require(4 * pi * wi >= mui * mui, f"AM-GM violated on g3[{idx}]")
             g3_active.append((idx, pi, wi, mui))
-        assert len(g2_active) == 236 and len(g3_active) == 6
+        require(len(g2_active) == 236 and len(g3_active) == 6, f"{fname}: unexpected CKLS cone counts")
         print(f"  [OK] {fname}: ALL {n_psd}/43 PSD blocks PASSED BLIND Schur LDL^T + Sylvester "
               f"(min D_i={float(min_piv):.3e}), ALL {len(g2_active)+len(g3_active)}/242 CKLS AM-GM PASSED ({time.time()-t_c:.2f}s)")
 
@@ -644,7 +666,7 @@ def main():
         t4_sink_off[t] = cur_off
         cur_off += len(t4_info[t][1])
     p5_off = cur_off
-    assert p5_off + 32 == 4549
+    require(p5_off + 32 == 4549, f"Expected 4549 F6 linear inequalities, got {p5_off + 32}")
 
     t3_sig_map = {sig: idx for idx, (sig, _, _, _, _) in enumerate(t3_info)}
     t4_sig_map = {sig: idx for idx, (sig, _, _) in enumerate(t4_info)}
@@ -991,7 +1013,7 @@ def main():
         print(f"    max dF_true(c*, H_h) = {float(max_dF):+.10f} (720*max = {float(720*max_dF):+.8f}, at H_{dF_true.index(max_dF)}), violations = {bad_dF}")
         print(f"    min dF_true(c*, H_h) = {float(min_dF):+.10f} (720*min = {float(720*min_dF):+.4f})")
         print(f"    F''(c, H_h) == 0 (EXACT AFFINE)")
-        assert bad_F == 0 and bad_dF == 0
+        require(bad_F == 0 and bad_dF == 0, f"{cert['fname']}: violations bad_F={bad_F}, bad_dF={bad_dF}")
         print("    >>> INDEPENDENT ZERO-SHARED-CODE VERIFIER: 100% PASSED! <<<")
 
     print(f"\nTotal independent F_6 audit time: {time.time()-t0:.2f}s")

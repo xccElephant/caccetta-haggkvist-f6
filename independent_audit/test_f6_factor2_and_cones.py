@@ -73,7 +73,7 @@ def main():
 
     t4_sink_idx = [t for t, (sig, _, _) in enumerate(t4_info)
                    if any(sum(sig[r][r0] for r in range(4) if r != r0) == 3 for r0 in range(4))]
-    assert t4_sink_idx == [6, 12, 22, 24, 27, 31]
+    iv.require(t4_sink_idx == [6, 12, 22, 24, 27, 31], f"Unexpected t4_sink_idx: {t4_sink_idx}")
 
     # Build a rich 11-vertex C3-free digraph D containing ALL 6 sink order-4 types with a common
     # out-neighborhood X = {7, 8, 9, 10} inducing C_4 (which has 2 unordered non-edges!):
@@ -122,7 +122,7 @@ def main():
         for comb5 in itertools.combinations(range(6), 5):
             h5 = F5_map[iv.canonical_key(iv.sub_mat(H, comb5), 0)]
             r5_from_r6[h5] += r6[h6] * Fraction(1, 6)
-    assert r5_from_r6 == r5, "M_{5->6} * r6 != r5!"
+    iv.require(r5_from_r6 == r5, "M_{5->6} * r6 != r5!")
     print("  [OK] M_{5->6} * r6 == r5 EXACTLY on D.")
 
     # TEST 1: ALL 6 Group 3 order-4 sink cones!
@@ -167,8 +167,8 @@ def main():
             gamma_X = sum(1 for u, v in itertools.combinations(X, 2) if not D_mat[u][v] and not D_mat[v][u])
             dir_vc += Fraction(gamma_X, denom_theta4 * c_pairs4)
         tvt, tvs, tvc = g3_tensor[t]
-        assert tvt > 0 and tvc > 0, f"D did not realize t4_{t} with nonzero chibar!"
-        assert (tvt, tvs, tvc) == (dir_vt, dir_vs, dir_vc), f"MISMATCH on g3 t4_{t}!"
+        iv.require(tvt > 0 and tvc > 0, f"D did not realize t4_{t} with nonzero chibar!")
+        iv.require((tvt, tvs, tvc) == (dir_vt, dir_vs, dir_vc), f"MISMATCH on g3 t4_{t}!")
         print(f"  [EXACT] g3 t4_{t:2d}: vt={float(tvt):.6f}, vs={float(tvs):.6f}, vc={float(tvc):.6f} (tensor == direct unordered gamma / C(n-4,2))")
 
     # TEST 2: ALL 236 Group 2 cones (22 V + 20 T + 105 lam + 89 beta)!
@@ -203,7 +203,7 @@ def main():
                 X = [v for v in rem if v != ex and all(D_mat[r][v] == 1 for r in theta)]
                 gamma_X = sum(1 for u, v in itertools.combinations(X, 2) if not D_mat[u][v] and not D_mat[v][u])
                 chi_direct[k4] += Fraction(gamma_X, denom3)
-        assert chi_tensor == chi_direct and any(x > 0 for x in chi_tensor)
+        iv.require(chi_tensor == chi_direct and any(x > 0 for x in chi_tensor), f"MISMATCH on g2 t3_{t} cones!")
         print(f"  [EXACT] ALL {nf4} g2 t3_{t} cones: tensor == direct unordered gamma / ((n)_4 * C(n-4,2)) (nz={sum(1 for x in chi_tensor if x>0)})")
 
     # (b) 105 lam cones
@@ -228,7 +228,7 @@ def main():
             X = [v for v in rem if v not in U1 and D_mat[r][v] == 1]
             gamma_X = sum(1 for u, v in itertools.combinations(X, 2) if not D_mat[u][v] and not D_mat[v][u])
             lam_direct[g] += Fraction(gamma_X, denom_lam)
-    assert lam_tensor == lam_direct and any(x > 0 for x in lam_tensor)
+    iv.require(lam_tensor == lam_direct and any(x > 0 for x in lam_tensor), "MISMATCH on g2 lam cones!")
     print(f"  [EXACT] ALL 105 g2 lam cones: tensor == direct unordered gamma / (n * C(n-1,3) * C(n-4,2)) (nz={sum(1 for x in lam_tensor if x>0)})")
 
     # (c) 89 beta cones
@@ -256,7 +256,7 @@ def main():
             X = [v for v in rem if v not in U2 and D_mat[r0][v] and D_mat[r1][v]]
             gamma_X = sum(1 for u, v in itertools.combinations(X, 2) if not D_mat[u][v] and not D_mat[v][u])
             beta_direct[j] += Fraction(gamma_X, denom_beta)
-    assert beta_tensor == beta_direct and any(x > 0 for x in beta_tensor)
+    iv.require(beta_tensor == beta_direct and any(x > 0 for x in beta_tensor), "MISMATCH on g2 beta cones!")
     print(f"  [EXACT] ALL 89 g2 beta cones: tensor == direct unordered gamma / ((n)_2 * C(n-2,2) * C(n-4,2)) (nz={sum(1 for x in beta_tensor if x>0)})")
 
     print("\n>>> ALL 242/242 F_6 CKLS CONES PASSED EXACT COMBINATORIAL FACTOR-OF-2 & LIFT-SCALING AUDIT! <<<")

@@ -9,7 +9,7 @@ Checks from first principles (stdlib only: NO numpy, NO scipy, NO C++, NO extern
       from scratch and verifies exact 1-to-1 bijections with f6_basis_graphs.json.gz.
   (b) Recomputes ALL flag-algebra product and averaging counts from scratch in exact integers
       (scaled to common denominator 720 = 6!).
-  (c) Verifies EVERY PSD matrix (34 main F_6 SOS + 1 F_5 lambda SOS + 7 Volec F_6 WSOS = 42 blocks):
+  (c) Verifies EVERY PSD matrix (35 main F_6 SOS + 1 F_5 lambda SOS + 7 Volec F_6 WSOS = 43 blocks):
       checks exact integer lower-triangular Cholesky factor L_int with L_int[i][i] >= 1,
       explicitly forms Q = (L_int * L_int^T) / D, verifies exact rational LDL^T factorization
       (L_unit * D_diag * L_unit^T == Q entrywise in exact Fraction with every D_diag[i] > 0),
@@ -28,11 +28,17 @@ Checks from first principles (stdlib only: NO numpy, NO scipy, NO C++, NO extern
 import gzip, itertools, json, os, sys, time
 from fractions import Fraction
 
+
+def require(cond, msg="Verification check failed"):
+    if not cond:
+        raise ValueError(msg)
+
+
 def edges_to_adj(n, edges):
     adj = [0] * n
     for u, v in edges:
-        assert 0 <= u < n and 0 <= v < n and u != v
-        assert not ((adj[v] >> u) & 1), "2-cycle found!"
+        require(0 <= u < n and 0 <= v < n and u != v, f"Invalid edge {(u, v)} for n={n}")
+        require(not ((adj[v] >> u) & 1), "2-cycle found!")
         adj[u] |= (1 << v)
     for i in range(n):
         oi = adj[i]
@@ -41,7 +47,7 @@ def edges_to_adj(n, edges):
                 oj = adj[j]
                 for k in range(n):
                     if ((oj >> k) & 1) and ((adj[k] >> i) & 1):
-                        raise AssertionError("Directed C3 found!")
+                        raise ValueError("Directed C3 found!")
     return tuple(adj)
 
 def canon_flag(n, k, adj):
@@ -124,11 +130,11 @@ def verify_basis_bijection(n, k, sigma_adj, reps, label):
     for idx, adj in enumerate(reps):
         for i in range(k):
             for j in range(k):
-                assert ((adj[i] >> j) & 1) == ((sigma_adj[i] >> j) & 1), f"{label} root mismatch"
+                require(((adj[i] >> j) & 1) == ((sigma_adj[i] >> j) & 1), f"{label} root mismatch")
         c = canon_flag(n, k, adj)
-        assert c not in got, f"{label} duplicate flag"
+        require(c not in got, f"{label} duplicate flag")
         got[c] = idx
-    assert set(got.keys()) == expected, f"{label} mismatch: got {len(got)} vs expected {len(expected)}"
+    require(set(got.keys()) == expected, f"{label} mismatch: got {len(got)} vs expected {len(expected)}")
     return got
 
 def induce(adj, verts):
@@ -154,10 +160,10 @@ def verify_cholesky_ldlt_sylvester(L_rows, D_L, name):
     m = len(L_rows)
     D = D_L * D_L
     for i in range(m):
-        assert len(L_rows[i]) == i + 1, f"{name} row {i} wrong length"
+        require(len(L_rows[i]) == i + 1, f"{name} row {i} wrong length")
         for j in range(i + 1):
-            assert isinstance(L_rows[i][j], int), f"{name} non-int entry"
-        assert L_rows[i][i] >= 1, f"{name} non-positive diagonal at {i}: {L_rows[i][i]}"
+            require(type(L_rows[i][j]) is int, f"{name} non-int entry")
+        require(L_rows[i][i] >= 1, f"{name} non-positive diagonal at {i}: {L_rows[i][i]}")
 
     # Exact integer Q_int = L_int * L_int^T
     Q_int = [[0] * m for _ in range(m)]
@@ -175,9 +181,9 @@ def verify_cholesky_ldlt_sylvester(L_rows, D_L, name):
     D_diag = [Fraction(L_rows[k][k] * L_rows[k][k], D) for k in range(m)]
     minor = Fraction(1)
     for k in range(m):
-        assert D_diag[k] > 0
+        require(D_diag[k] > 0, f"{name} non-positive D_diag at {k}")
         minor *= D_diag[k]
-        assert minor > 0 # k-th leading principal minor det(Q_{1..k, 1..k}) > 0 (Sylvester's criterion!)
+        require(minor > 0, f"{name} non-positive leading principal minor at {k}")  # Sylvester's criterion
     # Spot-verify exact rational L_unit * D_diag * L_unit^T == Q entrywise for ALL (i, j)!
     # Notice: (L_unit[i][k] * D_diag[k] * L_unit[j][k]) = (L_rows[i][k] * L_rows[j][k]) / D identically,
     # and we verify the full rational matrix sum equals Fraction(Q_int[i][j], D) for all i <= j!
@@ -187,14 +193,14 @@ def verify_cholesky_ldlt_sylvester(L_rows, D_L, name):
             val = Fraction(0)
             for k in range(i + 1):
                 val += L_unit[i][k] * D_diag[k] * L_unit[j][k]
-            assert val == Fraction(Q_int[i][j], D), f"{name} LDL^T mismatch at ({i},{j})"
+            require(val == Fraction(Q_int[i][j], D), f"{name} LDL^T mismatch at ({i},{j})")
     return Q_int, min(D_diag)
 
 # --- Adversarial Graphon Density Computations on F_6 (Exact Fraction!) ---
 def weighted_blowup_f6(base_n, base_adj, weights_frac, F6_map, nH6):
     """Exact Fraction density vector on F_6 of a finite weighted blow-up (empty inside each part)."""
     vec = [Fraction(0)] * nH6
-    assert sum(weights_frac) == 1
+    require(sum(weights_frac) == 1, "Weights must sum to 1")
     # Sum over all base_n^6 assignments? For base_n=8, 8^6 = 262,144 -> group by unordered multiset of parts!
     # Unordered 6-multisets of {0..7}: C(8+6-1, 6) = C(13, 6) = 1,716!! Instant (< 0.05s)!!
     fact6 = 720
@@ -216,7 +222,7 @@ def weighted_blowup_f6(base_n, base_adj, weights_frac, F6_map, nH6):
                     adj[i] |= (1 << j)
         hid = F6_map[canon_flag(6, 0, tuple(adj))]
         vec[hid] += prob * mult
-    assert sum(vec) == 1
+    require(sum(vec) == 1, "Weighted blowup F6 density vector does not sum to 1")
     return vec
 
 def iterated_blowup_f6_exact(base_n, base_adj, F6_map, nH6):
@@ -276,7 +282,7 @@ def iterated_blowup_f6_exact(base_n, base_adj, F6_map, nH6):
                     if bi != bj and ((obi >> bj) & 1): adj[i] |= (1 << j)
             hid = F6_map[canon_flag(6, 0, tuple(adj))]
             vec[hid] += prob
-    assert sum(vec) == 1
+    require(sum(vec) == 1, "Iterated blowup F6 density vector does not sum to 1")
     return vec
 
 def main():
@@ -300,7 +306,7 @@ def main():
     F4_map = verify_basis_bijection(4, 0, (), F4_reps, "F4")
     F3_map = verify_basis_bijection(3, 0, (), F3_reps, "F3")
     nH6, nH5 = len(F6_reps), len(F5_reps)
-    assert nH6 == 6583 and nH5 == 317 and len(F4_reps) == 32 and len(F3_reps) == 6
+    require(nH6 == 6583 and nH5 == 317 and len(F4_reps) == 32 and len(F3_reps) == 6, "Unexpected unrooted basis sizes")
 
     lam = (0,); beta = (0, 1); ne = (0, 0)
     F2_lam = [edges_to_adj(2, e) for e in basis["F2_lam"]]
@@ -501,7 +507,7 @@ def main():
     for g in range(len(F4_beta)):
         G2_vt5.append(S5_beta4[g])
         G2_vs5.append([sum(P5_beta43[g][i][h] for i in beta_S2_set) for h in range(nH5)])
-    assert len(G2_vt5) == 236
+    require(len(G2_vt5) == 236, f"Expected 236 Group 2 cones, got {len(G2_vt5)}")
     print(f"      F_5 exact tensors recomputed in {time.time()-t1:.2f}s.")
 
     # [3/6] Precompute M_5to6 and prepare fast exact F_6 sparse evaluators!
@@ -534,23 +540,23 @@ def main():
     G8_adj = tuple(G8_adj)
     # Verify G8 is C3-free, 2-out-regular, non-in-regular (indeg(1)=3, indeg(3)=1)!
     edges_to_adj(8, [(u, v) for u in range(8) for v in range(8) if (G8_adj[u]>>v)&1])
-    assert all(G8_adj[u].bit_count() == 2 for u in range(8))
+    require(all(G8_adj[u].bit_count() == 2 for u in range(8)), "G8 must be 2-out-regular")
     indegs_g8 = [sum(1 for u in range(8) if (G8_adj[u]>>v)&1) for v in range(8)]
-    assert set(indegs_g8) == {1, 2, 3}
+    require(set(indegs_g8) == {1, 2, 3}, "G8 must have in-degrees {1, 2, 3}")
     # 2a. Unequally-weighted G8^wt (c = 1/4, d^- in {1/6, 1/4, 1/3})
     w_g8 = [Fraction(1,12), Fraction(1,6), Fraction(1,12), Fraction(1,6),
             Fraction(1,8), Fraction(1,8), Fraction(1,8), Fraction(1,8)]
     # Verify weighted outdegree == 1/4 for every vertex, indegrees non-constant!
     for u in range(8):
-        assert sum(w_g8[v] for v in range(8) if (G8_adj[u]>>v)&1) == Fraction(1, 4)
+        require(sum(w_g8[v] for v in range(8) if (G8_adj[u]>>v)&1) == Fraction(1, 4), f"G8^wt outdeg mismatch at {u}")
     wt_indegs = {sum(w_g8[u] for u in range(8) if (G8_adj[u]>>v)&1) for v in range(8)}
-    assert wt_indegs == {Fraction(1, 6), Fraction(1, 4), Fraction(1, 3)}
+    require(wt_indegs == {Fraction(1, 6), Fraction(1, 4), Fraction(1, 3)}, "G8^wt weighted indeg mismatch")
     r_g8wt_6 = weighted_blowup_f6(8, G8_adj, w_g8, F6_map, nH6)
 
     # 2b. Uniform iterated G_5^iter (C_4 + vertex 4->1: c = 1/4, non-VT, non-in-regular with top-level source!)
     G5_adj = (1<<1, 1<<2, 1<<3, 1<<0, 1<<1)
     edges_to_adj(5, [(u, v) for u in range(5) for v in range(5) if (G5_adj[u]>>v)&1])
-    assert all(G5_adj[u].bit_count() == 1 for u in range(5))
+    require(all(G5_adj[u].bit_count() == 1 for u in range(5)), "G5 must be 1-out-regular")
     r_g5it_6 = iterated_blowup_f6_exact(5, G5_adj, F6_map, nH6)
     print(f"      Built 3 exact rational adversarial graphons (iter-C4 c=1/3, G8^wt c=1/4, iter-G5 c=1/4) in {time.time()-t2:.2f}s.")
 
@@ -605,7 +611,12 @@ def main():
         c_frac = Fraction(cert["c"][0], cert["c"][1])
         b_frac = Fraction(cert["beta"][0], cert["beta"][1])
         D_L = int(cert["D_L"]); D = int(cert["D"])
-        assert D == D_L * D_L and D > 0 and c_frac > Fraction(1, 3) and b_frac > 0
+        require(D == D_L * D_L and D > 0 and c_frac > Fraction(1, 3) and b_frac > 0, "Invalid certificate scaling or parameters")
+
+        expected_sos_names = {"e33", "beta44", "ne44"} | {f"t4_{t}" for t in range(32)}
+        expected_wsos_names = {spec[0] for spec in WSOS_SPECS}
+        require(set(cert["L_f6_sos"].keys()) == expected_sos_names, "Unexpected L_f6_sos block key set")
+        require(set(cert["L_f6_wsos"].keys()) == expected_wsos_names, "Unexpected L_f6_wsos block key set")
 
         Q_f6_sos = {}
         min_piv_all = None
@@ -620,28 +631,34 @@ def main():
             Q_int, mp = verify_cholesky_ldlt_sylvester(L_rows, D_L, f"WSOS:{name}")
             Q_wsos[name] = Q_int
             min_piv_all = min(min_piv_all, mp)
-        print(f"      ALL {len(Q_f6_sos)+1+len(Q_wsos)} PSD blocks PASSED exact LDL^T + Sylvester PD! (min D_i = {float(min_piv_all):.3e})")
+        n_psd_total = len(Q_f6_sos) + 1 + len(Q_wsos)
+        require(n_psd_total == 43, f"Expected 43 PSD blocks, got {n_psd_total}")
+        print(f"      ALL {n_psd_total} PSD blocks PASSED exact LDL^T + Sylvester PD! (min D_i = {float(min_piv_all):.3e})")
 
         # Verify integer nonnegativity & AM-GM 4*p*w >= mu^2
-        b_int = cert["out_reg_b"]; assert len(b_int) == len(F5_lam)
+        b_int = cert["out_reg_b"]
+        require(len(b_int) == len(F5_lam), f"out_reg_b length mismatch: {len(b_int)} vs {len(F5_lam)}")
+        require(all(type(x) is int for x in b_int), "Non-integer entry in out_reg_b")
         y6 = [0] * 4549
         for i, v in cert["lin_f6_nz"]:
-            assert isinstance(v, int) and v >= 0
+            require(type(i) is int and 0 <= i < 4549, f"Invalid lin_f6_nz index {i}")
+            require(type(v) is int and v >= 0, f"Invalid lin_f6_nz value at {i}")
             y6[i] = v
         y5_list = []
         for idx5, desc, v in cert["lin_f5_nz"]:
-            assert isinstance(v, int) and v >= 0 and desc in f5_lin_by_desc
+            require(type(v) is int and v >= 0 and desc in f5_lin_by_desc, f"Invalid lin_f5_nz entry {desc}")
             y5_list.append((desc, v))
         g2_active = []
         for idx, pi, wi, mui in cert["ckls_g2"]:
-            assert all(isinstance(x, int) and x >= 0 for x in (pi, wi, mui))
-            assert 4 * pi * wi >= mui * mui, f"AM-GM failed on g2[{idx}]"
+            require(all(type(x) is int and x >= 0 for x in (pi, wi, mui)), f"Non-int or negative g2[{idx}] multiplier")
+            require(4 * pi * wi >= mui * mui, f"AM-GM failed on g2[{idx}]")
             g2_active.append((idx, pi, wi, mui))
         g3_active = []
         for idx, pi, wi, mui in cert["ckls_g3"]:
-            assert all(isinstance(x, int) and x >= 0 for x in (pi, wi, mui))
-            assert 4 * pi * wi >= mui * mui, f"AM-GM failed on g3[{idx}]"
+            require(all(type(x) is int and x >= 0 for x in (pi, wi, mui)), f"Non-int or negative g3[{idx}] multiplier")
+            require(4 * pi * wi >= mui * mui, f"AM-GM failed on g3[{idx}]")
             g3_active.append((idx, pi, wi, mui))
+        require(len(g2_active) == 236 and len(g3_active) == 6, f"Unexpected CKLS cone counts: {len(g2_active)}, {len(g3_active)}")
         print(f"      ALL {len(g2_active)+len(g3_active)} active CKLS cones PASSED exact integer 4*p*w >= mu^2!")
 
         # Precompute F5 contributions A5_int, B5_int (over 120 * D * b_den)
@@ -708,7 +725,7 @@ def main():
         t4_sink_S2_F0[t] = (S2, F0l[0] if F0l else -1)
         cur_off += len(F5_t)
     p5_off = cur_off
-    assert p5_off + 32 == 4549
+    require(p5_off + 32 == 4549, f"Expected 4549 F6 linear inequalities, got {p5_off + 32}")
 
     # Adversarial graphon accumulators: check out-regularity (1429 eqs) AND SOS/WSOS quadratic forms on ALL 3 graphons!
     # Specifically, for each graphon r_g with exact out-degree c_g, evaluate:
@@ -717,7 +734,7 @@ def main():
     #       Even stronger: verify EVERY SINGLE valid term of the certificate evaluated AT c = c_g on r_g is >= 0
     #       (exact sum_h (A_int[h] + c_g * B_int[h]) * r_g[h] >= 0 for BOTH certs!! Wait: if a certificate is
     #       100% sound for every out-regular graphon with c = c_g and max-ind <= c_g, then the ENTIRE COMBINED
-    #       CERTIFICATE EVALUATED AT c_g ON r_g MUST BE >= 0!! That simultaneously stress-tests ALL 42 PSD blocks,
+    #       CERTIFICATE EVALUATED AT c_g ON r_g MUST BE >= 0!! That simultaneously stress-tests ALL 43 PSD blocks,
     #       ALL 1429 out-reg eqs, ALL 5248 linear ind ineqs, AND ALL 242 CKLS cones on ALL 3 adversarial graphons!!)
     #   Wait: check G8^wt (c=1/4) and G8^iter (c=2/7) for induction!
     #   On G8^wt (c=1/4), every induced subgraph D[X] has delta^+(D[X]) <= (1/4)|X| (in fact 0 inside N^+(v)!).
@@ -1021,9 +1038,9 @@ def main():
     print(f"      Finished streaming exact accumulation over all 6,583 graphs in {time.time()-t3:.2f}s.")
 
     # Verify exact out-regularity == 0 on ALL 3 adversarial graphons!
-    assert all(x == 0 for x in reg_err_c4), "iter-C4 out-reg nonzero!"
-    assert all(x == 0 for x in reg_err_wt), "G8^wt out-reg nonzero!"
-    assert all(x == 0 for x in reg_err_it), "iter-G5 out-reg nonzero!"
+    require(all(x == 0 for x in reg_err_c4), "iter-C4 out-reg nonzero!")
+    require(all(x == 0 for x in reg_err_wt), "G8^wt out-reg nonzero!")
+    require(all(x == 0 for x in reg_err_it), "iter-G5 out-reg nonzero!")
     print("\n[6/6] FINAL ZERO-TOLERANCE EXACT RATIONAL RESULTS & ADVERSARIAL GRAPHON STRESS TESTS:")
     print("      Adversarial out-regularity (all 1,429 F5_lam eqs == 0 exact): iter-C4 PASS, G8^wt PASS, iter-G5 PASS!")
 
@@ -1055,15 +1072,15 @@ def main():
         ]:
             val_cg = sum((A_int[h] + cg * B_int[h]) * rg[h] for h in range(nH6)) / (720 * D * b_den)
             val_cs = sum(F_num[h] * rg[h] for h in range(nH6)) / denom_F
-            assert val_cg >= 0, f"SOUNDNESS FAILURE on {gname}: F(c_g, r_g) = {float(val_cg)} < 0!"
-            assert val_cs < 0,  f"Expected F(c*, r_g) < 0 on {gname}, got {float(val_cs)}"
+            require(val_cg >= 0, f"SOUNDNESS FAILURE on {gname}: F(c_g, r_g) = {float(val_cg)} < 0!")
+            require(val_cs < 0,  f"Expected F(c*, r_g) < 0 on {gname}, got {float(val_cs)}")
             print(f"      Adversarial {gname}: F(c_g, r_g) = {float(val_cg):+10.4f} >= 0 (EXACT!), F(c*, r_g) = {float(val_cs):+10.4f} < 0")
 
         print(f"      ALL 6,583 graphs F(c*, H_h) < 0  : max = {max_F/denom_F:+.8f} (at H_{F_num.index(max_F)}), min = {min_F/denom_F:+.4f}, violations = {n_bad_F}")
         print(f"      ALL 6,583 graphs F'(c*, H_h) <= 0: max = {max_dF/denom_dF:+.8f} (at H_{dF_num.index(max_dF)}), violations = {n_bad_dF}")
         print(f"      F''(c, H_h) == 0 (EXACT AFFINE -> F(c, H_h) < 0 FOR ALL c >= {c_frac}!)")
-        assert n_bad_F == 0, f"FAILED F(c*) < 0 on {n_bad_F} graphs!"
-        assert n_bad_dF == 0, f"FAILED F'(c*) <= 0 on {n_bad_dF} graphs!"
+        require(n_bad_F == 0, f"FAILED F(c*) < 0 on {n_bad_F} graphs!")
+        require(n_bad_dF == 0, f"FAILED F'(c*) <= 0 on {n_bad_dF} graphs!")
         print(f"      *** Q.E.D. 100% VERIFIED WITH ZERO TOLERANCE IN PURE PYTHON EXACT ARITHMETIC! ***")
 
     print(f"\nTotal standalone pure-Python verification time: {time.time()-t0:.2f}s")

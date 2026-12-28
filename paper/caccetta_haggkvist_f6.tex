@@ -41,9 +41,9 @@
 
 \title{\bfseries Improved Out-Degree Density Thresholds for the Caccetta--H\"aggkvist Conjecture via Exact-Rational Order-$6$ Flag Algebra Certificates}
 
-\author{Chucheng Xiang\thanks{Email: \texttt{xcc2020@mail.ustc.edu.cn}. Accompanying exact-rational certificates, standalone pure-Python verifiers, and independent audit suite are archived in the companion repository and Zenodo release.}}
+\author{Chucheng Xiang\thanks{Email: \texttt{xcc2020@mail.ustc.edu.cn}; ORCID: \href{https://orcid.org/0009-0000-3310-5528}{\texttt{0009-0000-3310-5528}}. Accompanying exact-rational certificates, standalone pure-Python verifiers, and independent audit suite are archived in the companion repository and Zenodo release.}}
 
-\date{December 1, 2026}
+\date{December 27, 2026}
 
 \begin{document}
 \maketitle
@@ -233,9 +233,13 @@ and satisfying out-regularity almost surely:
 \end{proposition}
 
 \begin{proof}
-Since $c^* > 0$ and $D$ has no loops, $n \ge 2$. For each integer $k \ge 1$, form the balanced $k$-blow-up $D[k]$ by replacing each vertex $v \in V(D)$ with an independent set $I_v$ of size $k$ and placing all arcs from $I_u$ to $I_v$ whenever $u \to v$ in $D$. Then $D[k]$ is a simple $C_3$-free oriented graph on $kn$ vertices with $\delta^+(D[k]) = k\,\delta^+(D) \ge c^*\,kn$. Passing to a convergent subsequence of $(D[k])_{k \ge 1}$ yields a limit $\Phi_0 \in \Hom(\A, \R)$ with $\delta_\alpha(\Phi_0) \ge c^*$.
+Since $c^* > 0$ and $D$ has no loops, $n \ge 2$. For each integer $k \ge 1$, form the balanced $k$-blow-up $D[k]$ by replacing each vertex $v \in V(D)$ with an independent set $I_v$ of size $k$ and placing all arcs from $I_u$ to $I_v$ whenever $u \to v$ in $D$. Then $D[k]$ is a simple $C_3$-free oriented graph on $kn$ vertices with $\delta^+(D[k]) = k\,\delta^+(D) \ge c^*\,kn$. Passing to a convergent subsequence of $(D[k])_{k \ge 1}$ yields a limit $\Phi_0 \in \Hom(\A, \R)$ with $\delta_\alpha(\Phi_0) \ge c^*$ (Hladk\'y--Kr\'al'--Norin~\cite[Theorem~2.4]{HKN2017}).
 
-By compactness of $\Hom(\A, \R)$ and upper semicontinuity of $\delta_\alpha$ (Razborov~\cite[Theorem~3.15]{Razborov2007}; Hladk\'y--Kr\'al'--Norin~\cite[Theorems~2.2, 2.4, 2.5]{HKN2017}), the global maximum $c_0 = \max_{\Phi \in \Hom(\A, \R)} \delta_\alpha(\Phi) \ge c^*$ is attained. Furthermore, deleting excess out-edges in a $C_3$-free oriented graph cannot create directed $2$-cycles or $3$-cycles (HKN~\cite[Observation~3.1]{HKN2017}); applying HKN~\cite[Lemma~2.6]{HKN2017} produces an extremal homomorphism $\Psi \in \Hom(\A, \R)$ with $\delta_\alpha(\Psi) = c_0 \ge c^*$ satisfying $\PP[\boldsymbol{\Psi}^\lambda(\alpha) = c_0] = 1$.
+By compactness of $\Hom(\A, \R)$ and upper semicontinuity of $\delta_\alpha$ (Razborov~\cite[Theorem~3.15]{Razborov2007}; HKN~\cite[Theorems~2.2 and~2.4]{HKN2017}), the global maximum $c_0 = \max_{\Phi \in \Hom(\A, \R)} \delta_\alpha(\Phi) \ge c^*$ is attained by some $\Phi_* \in \Hom(\A, \R)$. By HKN~\cite[Theorem~2.5]{HKN2017}, there exists a sequence $(G_m)_{m \ge 1}$ of finite $C_3$-free oriented graphs converging to $\Phi_*$ with $\lim_{m \to \infty} \delta^+(G_m)/|V(G_m)| = c_0$. Setting $k_m := \delta^+(G_m)$ and deleting $\deg^+(v) - k_m$ arbitrary out-edges from each vertex $v \in V(G_m)$ yields a $k_m$-out-regular $C_3$-free oriented graph $G'_m$ on the same vertex set (HKN~\cite[Observation~3.1]{HKN2017}, since arc deletion cannot create directed $2$-cycles or $3$-cycles). By compactness (HKN~\cite[Theorem~2.2]{HKN2017}), pass to a convergent subsequence $(G'_{m_j})_{j \ge 1}$ converging to some $\Psi \in \Hom(\A, \R)$. By HKN~\cite[Theorem~2.4]{HKN2017}, $\delta_\alpha(\Psi) \ge \liminf_{j \to \infty} k_{m_j}/|V(G'_{m_j})| = c_0$, so $\delta_\alpha(\Psi) = c_0$ by maximality of $c_0$, giving $\PP[\boldsymbol{\Psi}^\lambda(\alpha) \ge c_0] = 1$. Conversely, for every $\varepsilon > 0$, all sufficiently large $j$ satisfy $k_{m_j}/|V(G'_{m_j})| \le c_0 + \varepsilon$, so the fraction $S(G'_{m_j}, c_0 + \varepsilon)$ of vertices of out-degree at most $(c_0 + \varepsilon)|V(G'_{m_j})|$ equals~$1$. Applying the distributional inequality HKN~\cite[Lemma~2.6]{HKN2017} gives
+\[
+\PP\big[\boldsymbol{\Psi}^\lambda(\alpha) \le c_0 + \varepsilon\big] \;\ge\; \liminf_{j \to \infty} S(G'_{m_j}, c_0 + \varepsilon) \;=\; 1.
+\]
+Letting $\varepsilon \downarrow 0$ yields $\PP[\boldsymbol{\Psi}^\lambda(\alpha) \le c_0] = 1$, and therefore $\PP[\boldsymbol{\Psi}^\lambda(\alpha) = c_0] = 1$.
 \end{proof}
 
 Proposition~\ref{prop:reduction} guarantees that any contradiction derived from the properties of an extremal out-regular limit $\Psi$ with $c_0 \ge c^*$ rules out \emph{every} finite counterexample $D$ of \emph{every} order $n \ge 1$.
@@ -332,7 +336,14 @@ Let $\Psi \in \Hom(\A, \R)$ be an extremal out-regular limit attaining $c_0 = \m
 \begin{proof}
 Part~(a) is Hladk\'y--Kr\'al'--Norin~\cite[Lemma~4.4 and Claim~4.4.1]{HKN2017}. For completeness, we verify both cases of $\Phi(F_0(\tau))$ for a $\boldsymbol{\Psi}^\tau$-almost-sure extension $\Phi$: because $r_0$ is a sink in $\tau$, any out-neighbor $x$ of $r_0$ cannot have an arc $x \to r$ to any root $r \in [k]$ (if $r = r_0$ this creates a $2$-cycle; if $r \ne r_0$ then $r \to r_0 \to x \to r$ creates a directed $C_3$). Hence $N^+(r_0) \subseteq S_2(\tau) \cup F_0(\tau)$, which implies $\Phi(S_2(\tau)) + \Phi(F_0(\tau)) \ge c_0$ a.s.\ by~\eqref{eq:out-reg-as}. In particular, if $\Phi(F_0(\tau)) = 0$, then $\Phi(S_2(\tau)) \ge c_0$ and thus $\Phi(f(\tau; c_0)) = \Phi(S_2(\tau)) - c_0 \ge 0$ immediately. If $\Phi(F_0(\tau)) > 0$, then any $x \in F_0(\tau)$ has $N^+(x) \subseteq S_2(\tau) \cup F_0(\tau)$ (again by $C_2$- and $C_3$-freeness: if $x \to y \to r$ for some root $r$, then $r \to x \to y \to r$ is a $C_3$); restricting $\Phi$ to the open set $F_0(\tau)$ yields a $C_3$-free limit whose essential minimum out-degree density is at most $c_0$ by extremality of $c_0$, giving $\Phi(S_2(\tau)) + c_0 \Phi(F_0(\tau)) \ge c_0$ a.s.
 
-For part~(b), apply part~(a) to $\tau = \beta$ to obtain $\PP[\boldsymbol{\Psi}^\beta(f(\beta; c_0)) \ge 0] = 1$. Since $\Psi(\sigma) > 0$, we also have $\Psi(\beta) > 0$, and the law of $\boldsymbol{\Psi}^\sigma$ is obtained by two-step root sampling: first draw $\Phi \sim \boldsymbol{\Psi}^\beta$ conditioned on $\Phi(\sigma, \eta) > 0$, then draw $\boldsymbol{\Phi}^{\sigma, \eta}$ extending $\Phi$ to the third root (Razborov~\cite{Razborov2007}; HKN~\cite[Theorem~2.3]{HKN2017}). By HKN~\cite[Theorem~2.8(a)]{HKN2017}, for every $\Phi \in \Hom(\A^\beta, \R)$ with $\Phi(\sigma, \eta) > 0$, the upward lift satisfies $\PP[\boldsymbol{\Phi}^{\sigma, \eta}(\pi^{\sigma, \eta}(f(\beta; c_0))) = \Phi(f(\beta; c_0))] = 1$. Integrating over $\Phi \sim \boldsymbol{\Psi}^\beta$ yields $\PP[\boldsymbol{\Psi}^\sigma(\pi^{\sigma,\eta}(f(\beta; c_0))) \ge 0] = 1$ unconditionally, with zero assumption on vertex-transitivity, in-regularity, positive in-degrees, or $\Phi(F_0) > 0$.
+For part~(b), apply part~(a) to $\tau = \beta$ to obtain $\PP[\boldsymbol{\Psi}^\beta(f(\beta; c_0)) \ge 0] = 1$. Since $\Psi(\sigma) > 0$, we also have $\Psi(\beta) > 0$ and $\E_{\boldsymbol{\Psi}^\beta}[\boldsymbol{\Psi}^\beta((\sigma, \eta))] > 0$. By the tower property of averaging $\avg{\avg{h}{\sigma, \eta}}{\beta} = \avg{h}{\sigma}$ (for all $h \in \A^\sigma$, with the positive root-extension constant $q_{\sigma,\eta}(\sigma)$ canceling between numerator and denominator) and the uniqueness of the extending Borel distribution (Razborov~\cite{Razborov2007}; HKN~\cite[Theorem~2.3 and Eq.~(2.1)]{HKN2017}), the law of $\boldsymbol{\Psi}^\sigma$ is obtained by extension-density-weighted two-step root sampling:
+\[
+\E_{\boldsymbol{\Psi}^\sigma}\!\big[\boldsymbol{\Psi}^\sigma(h)\big]
+\;=\; \int_{\{\Phi((\sigma,\eta)) > 0\}} \E_{\boldsymbol{\Phi}^{\sigma,\eta}}\!\big[\boldsymbol{\Phi}^{\sigma,\eta}(h)\big]\,d\nu(\Phi),
+\qquad
+d\nu(\Phi) \;:=\; \frac{\Phi((\sigma, \eta))}{\E_{\boldsymbol{\Psi}^\beta}[\boldsymbol{\Psi}^\beta((\sigma, \eta))]}\,d\boldsymbol{\Psi}^\beta(\Phi).
+\]
+Because the tilted probability measure $\nu$ is absolutely continuous with respect to the law of $\boldsymbol{\Psi}^\beta$ ($\nu \ll \boldsymbol{\Psi}^\beta$), the $\boldsymbol{\Psi}^\beta$-almost-sure inequality $\Phi(f(\beta; c_0)) \ge 0$ holds $\nu$-almost surely as well. By HKN~\cite[Theorem~2.8(a)]{HKN2017}, for every $\Phi \in \Hom(\A^\beta, \R)$ with $\Phi((\sigma, \eta)) > 0$, the upward lift satisfies $\PP[\boldsymbol{\Phi}^{\sigma, \eta}(\pi^{\sigma, \eta}(f(\beta; c_0))) = \Phi(f(\beta; c_0))] = 1$. Integrating over $\Phi \sim \nu$ yields $\PP[\boldsymbol{\Psi}^\sigma(\pi^{\sigma,\eta}(f(\beta; c_0))) \ge 0] = 1$ unconditionally, with zero assumption on vertex-transitivity, in-regularity, positive in-degrees, or $\Phi(F_0) > 0$.
 \end{proof}
 
 Both certificates use $7$ WSOS blocks of the form~\eqref{eq:wsos}:
@@ -437,15 +448,33 @@ Combining this with $\beta(H) \le \beta_{\mathrm{const}}\gamma(H)$ gives
 \label{eq:finite-fas-2}
 \delta^+(H)^2 \;\le\; 2\,\beta_{\mathrm{const}}\,\gamma(H).
 \end{equation}
-Now let $(D_n)$ be a sequence of $C_3$-free oriented graphs converging to $\Psi$ with $\delta^+(D_n) = (c_0 + o(1))n$. For a root embedding $\theta \colon [k] \hookrightarrow V(D_n)$ realizing $\tau$, let $X = X(F_0(\tau), \theta)$ be the common out-neighborhood of $\theta([k])$ and let $H = D_n[X]$. As shown in the proof of Lemma~\ref{lem:wsos-sound}(a), every out-neighbor of every vertex $v \in X$ outside $X$ lies in $S_2(\tau, \theta)$ (plus at most $k$ roots), so $\delta^+(H) \ge \max(0,\, c_0 n - |S_2(\tau, \theta)| - O(1))$. On the other hand, by definition of the unordered two-vertex flag $\bchi_\tau$, its density in $(D_n, \theta)$ is
+Now let $(D_m)_{m \ge 1}$ be a sequence of finite $C_3$-free oriented graphs converging to $\Psi$ with $N_m := |V(D_m)| \to \infty$ and $\delta^+(D_m) = (c_0 + \varepsilon_m)N_m$, where $\varepsilon_m \to 0$ (which exists by HKN~\cite[Theorem~2.5]{HKN2017}). Since $\Psi(\tau) > 0$, the set $\Theta(\tau, D_m)$ of root embeddings $\theta \colon [k] \hookrightarrow V(D_m)$ realizing $\tau$ is nonempty for all sufficiently large $m$. Fix any $\theta \in \Theta(\tau, D_m)$ (with $N_m > k$), let $X = X(F_0(\tau), \theta)$ be the common out-neighborhood of $\theta([k])$ in $D_m$, and let $H = D_m[X]$. For every vertex $v \in X$, no out-neighbor of $v$ can lie in $\theta([k])$ (since $r \to v$ for every $r \in \theta([k])$ and $D_m$ has no $2$-cycles), nor can any out-neighbor $w \notin X$ of $v$ send an arc to any root $r \in \theta([k])$ (by $C_3$-freeness). Hence $N^+_{D_m}(v) \subseteq X \cup S_2(\tau, \theta)$ for every $v \in X$, so when $X \ne \emptyset$ we have
 \[
-p\big(\bchi_\tau, (D_n, \theta)\big) \;=\; \frac{\gamma(D_n[X])}{\binom{n - k}{2}} \;=\; \frac{2\,\gamma(H)}{n^2} + O(n^{-1}).
+\delta^+(H) \;\ge\; \max\!\big(0,\; \delta^+(D_m) - |S_2(\tau, \theta)|\big) \;=\; \max\!\big(0,\; c_0 N_m - |S_2(\tau, \theta)| + \varepsilon_m N_m\big).
 \]
-Dividing~\eqref{eq:finite-fas-2} by $n^2$ and passing to the limit $n \to \infty$ cancels the factor of $2$ identically:
+When $X = \emptyset$, the sink root $r_0$ of $\tau$ satisfies $N^+_{D_m}(\theta(r_0)) \subseteq S_2(\tau, \theta)$, so $\delta^+(D_m) - |S_2(\tau, \theta)| \le 0$ and the same bound holds with the convention $\delta^+(\emptyset) = 0$. Using $|S_2(\tau, \theta)| = (N_m - k)\,p(S_2(\tau), (D_m, \theta)) \le N_m\,p(S_2(\tau), (D_m, \theta))$ together with the exact non-edge density identity
 \[
-\max\!\big(0,\, c_0 - \Phi(S_2(\tau))\big)^2 \;\le\; \lim_{n \to \infty} \frac{\delta^+(H)^2}{n^2} \;\le\; \beta_{\mathrm{const}}\lim_{n \to \infty} \frac{2\,\gamma(H)}{n^2} \;=\; \beta_{\mathrm{const}}\,\Phi(\bchi_\tau).
+p\big(\bchi_\tau, (D_m, \theta)\big) \;=\; \frac{\gamma(H)}{\binom{N_m - k}{2}} \;=\; \frac{2\,\gamma(H)}{(N_m - k)(N_m - k - 1)} \;\ge\; \frac{2\,\gamma(H)}{N_m^2},
 \]
-This holds pointwise a.s.\ even on the boundary $\Phi(F_0(\tau)) = 0$: for $\tau = \lambda$, $\Phi(F_0(\lambda)) = \Phi(\alpha) = c_0 > 0$ a.s.; for every higher-order sink type $\tau$, $N^+(r_0) \subseteq S_2(\tau) \cup F_0(\tau)$ forces $\Phi(S_2(\tau)) \ge c_0$ a.s.\ whenever $\Phi(F_0(\tau)) = 0$, making the left-hand side of~\eqref{eq:pointwise-fas} zero.
+dividing~\eqref{eq:finite-fas-2} by $N_m^2$ cancels the factor of $2$ and gives, uniformly over all $\theta \in \Theta(\tau, D_m)$,
+\begin{equation}
+\label{eq:uniform-fas-finite}
+\max\!\big(0,\; c_0 - p(S_2(\tau), (D_m, \theta)) + \varepsilon_m\big)^2
+\;\le\; \frac{\delta^+(H)^2}{N_m^2}
+\;\le\; \beta_{\mathrm{const}}\,\frac{2\,\gamma(H)}{N_m^2}
+\;\le\; \beta_{\mathrm{const}}\,p\big(\bchi_\tau, (D_m, \theta)\big).
+\end{equation}
+Note that we do not assume $\delta^+(H)/N_m$ converges: along any convergent sequence of rooted graphs $(D_m, \theta_m) \to \Phi$ one obtains $\max(0, c_0 - \Phi(S_2(\tau)))^2 \le \liminf_{m \to \infty} \delta^+(H_m)^2/N_m^2 \le \limsup_{m \to \infty} \delta^+(H_m)^2/N_m^2 \le \beta_{\mathrm{const}}\,\Phi(\bchi_\tau)$. More directly, for the continuous nonnegative excess $g_+(x, y) := \max\!\big(0,\; \max(0, c_0 - x)^2 - \beta_{\mathrm{const}}\,y\big)$ on $[0, 1]^2$, uniform continuity of $t \mapsto \max(0, t)^2$ on $[-1, 2]$ and~\eqref{eq:uniform-fas-finite} imply
+\[
+\sup_{\theta \in \Theta(\tau, D_m)} g_+\!\Big(p\big(S_2(\tau), (D_m, \theta)\big),\; p\big(\bchi_\tau, (D_m, \theta)\big)\Big) \;\longrightarrow\; 0 \qquad (m \to \infty).
+\]
+By weak convergence of the empirical distributions of uniformly random $\tau$-embeddings in $D_m$ to the law of $\boldsymbol{\Psi}^\tau$ (Razborov~\cite[Theorem~3.12]{Razborov2007}),
+\begin{align*}
+0 \;\le\; \E_{\boldsymbol{\Psi}^\tau}\!\left[g_+\!\big(\boldsymbol{\Psi}^\tau(S_2(\tau)),\; \boldsymbol{\Psi}^\tau(\bchi_\tau)\big)\right]
+&\;=\; \lim_{m \to \infty} \E_{\theta \in \Theta(\tau, D_m)}\!\left[g_+\!\big(p(S_2(\tau), (D_m, \theta)),\; p(\bchi_\tau, (D_m, \theta))\big)\right] \\
+&\;=\; 0,
+\end{align*}
+which proves~\eqref{eq:pointwise-fas} for $\boldsymbol{\Psi}^\tau$-almost every $\Phi$ (including on the boundary $\Phi(F_0(\tau)) = 0$, where $N^+(r_0) \subseteq S_2(\tau) \cup F_0(\tau)$ forces $\Phi(S_2(\tau)) \ge c_0$ a.s.\ and hence the left-hand side of~\eqref{eq:pointwise-fas} vanishes).
 
 For part~(b), since $\Phi \in \Hom(\A^\tau, \R)$ is a nonnegative algebra homomorphism, $\Phi(h) \ge 0$, $\Phi(h \cdot \bchi_\tau) = \Phi(h)\Phi(\bchi_\tau)$, and $\Phi(h \cdot S_2(\tau)) = \Phi(h)\Phi(S_2(\tau))$. Applying AM--GM with $4pw \ge \mu^2$ and~\eqref{eq:pointwise-fas} pointwise a.s.\ gives
 \begin{align*}
@@ -611,18 +640,17 @@ Filename & SHA-256 Digest \\
 \texttt{cert\_f6\_monotone\_ckls\_0.3385.json.gz} & \texttt{35a64c128c5b86588e79cc19e5402bf845b8f9cc0513e2128da04273b5a90106} \\
 \texttt{cert\_f6\_monotone\_css\_0.3387.json.gz}  & \texttt{8aa4f9764e6f0233e728aff9900c9e261a944b6c189abc26fd9b959b8a55f5bc} \\
 \texttt{f6\_basis\_graphs.json.gz}               & \texttt{6ae33dffdedb2f21d28abc1be6a9cbde1daa0b4c0025854c44a5de848a796967} \\
-\texttt{verify\_f6\_exact.py}                    & \texttt{770efdfb207457b45c9924a1325b7fd24e27c8b090e7c1420b0c08d89d9ed454} \\
+\texttt{verify\_f6\_exact.py}                    & \texttt{68ba30fde1dd84ca9f3e55b99c178f2a35c40443cf5ca35a747a6a9eb856e3a8} \\
 \bottomrule
 \end{tabular}
 \end{center}
-A reader can reproduce the complete verification of both Theorems~\ref{thm:ckls} and~\ref{thm:css} on any standard Python~3 installation via:
+A reader can reproduce the complete verification of both Theorems~\ref{thm:ckls} and~\ref{thm:css} on any standard Python~3 installation (in isolated mode \texttt{-I} and optimized mode \texttt{-O}, as all verifiers use unconditional runtime checks with zero \texttt{assert}-only proof gates) via:
 \begin{verbatim}
 sha256sum -c SHA256SUMS.txt
-python3 verify_f6_exact.py cert_f6_monotone_ckls_0.3385.json.gz \
-                           cert_f6_monotone_css_0.3387.json.gz
-python3 independent_audit/independent_f6_audit_verifier.py
+python3 -I verify_f6_exact.py cert_f6_monotone_ckls_0.3385.json.gz \
+                              cert_f6_monotone_css_0.3387.json.gz
+python3 -I independent_audit/independent_f6_audit_verifier.py
 \end{verbatim}
-\emph{(Note: A minor docstring comment in \texttt{verify\_f6\_exact.py} writes ``$34 + 1 + 7 = 42$ blocks'' instead of the actual $35 + 1 + 7 = 43$ PSD blocks checked by the code; the file is preserved unmodified to keep its SHA-256 digest intact, and the independent verifier explicitly logs all $43/43$ blocks.)}
 
 \section{Concluding Remarks}
 \label{sec:conclusion}
@@ -636,14 +664,14 @@ Three natural directions emerge for future work:
   \item \textbf{Higher-order or richer weighted SOS relaxations:} Incorporating additional order-$4$ weighted SOS blocks or moving to partial order-$7$ constraints, combined with exact finite SAT/ILP searches beyond the new analytical ceilings $n = 127$ ($n \equiv 1 \pmod 3$) and $n = 62$ ($n \equiv 2 \pmod 3$), could further close the remaining margin toward $1/3$.
 \end{enumerate}
 
-\section*{Acknowledgments and Methodology Disclosure}
+\section*{Verification and Reproducibility Statement}
 
-AI-assisted coding and mathematical reasoning tools were used during this project to assist with the flag-algebra semidefinite programming search, solver engineering, software implementation of the verifiers, and adversarial auditing. In keeping with the standards of computer-assisted mathematics, the validity of Theorems~\ref{thm:ckls} and~\ref{thm:css} does not depend on any AI system or numerical optimization software: every mathematical claim rests exclusively on standard published lemmas~\cite{Razborov2007,CSS2008,CKLS2015,HKN2017} together with the self-contained exact-rational certificates independently verified with zero numerical tolerance by zero-dependency pure-Python rational arithmetic.
+In keeping with the standards of computer-assisted mathematics, the validity of Theorems~\ref{thm:ckls} and~\ref{thm:css} does not depend on any numerical optimization software or heuristic search procedure: every mathematical claim rests exclusively on standard published lemmas~\cite{Razborov2007,CSS2008,CKLS2015,HKN2017} together with the self-contained exact-rational certificates independently verified with zero numerical tolerance by zero-dependency pure-Python rational arithmetic.
 
 \begin{thebibliography}{99}
 
 \bibitem{BaiThesis}
-Y.~Bai, \emph{Paths and Cycles in Digraphs and Edge-Colored Graphs}, Ph.D.\ dissertation, 2014, \texttt{doi:10.70675/c617000fzb2b7z4dbdz999ez19eabb37504f}.
+Y.~Bai, \emph{Arc Colorings and Cycles in Digraphs}, Ph.D.\ dissertation, Universit\'e Paris-Sud (Paris 11), 2014, \texttt{doi:10.70675/c617000fzb2b7z4dbdz999ez19eabb37504f}.
 
 \bibitem{Bondy1997}
 J.~A.~Bondy, Counting subgraphs: a new approach to the Caccetta--H\"aggkvist conjecture, \emph{Discrete Mathematics} \textbf{165/166} (1997), 71--80.
@@ -652,22 +680,19 @@ J.~A.~Bondy, Counting subgraphs: a new approach to the Caccetta--H\"aggkvist con
 L.~Caccetta and R.~H\"aggkvist, On minimal digraphs with given girth, \emph{Congressus Numerantium} \textbf{XXI} (1978), 181--187.
 
 \bibitem{CKLS2015}
-G.~Chen, J.~Karson, D.~Liu, and J.~Shen, On the Caccetta--H\"aggkvist conjecture and feedback arc sets in $3$-free oriented graphs, \emph{Electronic Journal of Linear Algebra} \textbf{29} (2015), \texttt{doi:10.13001/1081-3810.1947}, \texttt{arXiv:0909.2468}.
-
-\bibitem{ChengKeevash2024}
-Y.~Cheng and P.~Keevash, Caccetta--H\"aggkvist conjecture for oriented graphs, \texttt{arXiv:2402.16776v4} (2024).
+K.~Chen, S.~Karson, D.~Liu, and J.~Shen, On the Chudnovsky--Seymour--Sullivan conjecture on cycles in triangle-free digraphs, \emph{The Electronic Journal of Linear Algebra} \textbf{28} (2015), 117--123, \texttt{doi:10.13001/1081-3810.1947}, \texttt{arXiv:0909.2468}.
 
 \bibitem{CSS2008}
 M.~Chudnovsky, P.~Seymour, and B.~D.~Sullivan, Cycles in dense digraphs, \emph{Combinatorica} \textbf{28} (2008), 1--18, \texttt{arXiv:math/0702147}.
 
 \bibitem{deVerclosThesis}
-R.~de~Joannis~de~Verclos, \emph{Extremal Problems in Graphs and Digraphs}, Ph.D.\ dissertation, \texttt{doi:10.70675/18e21399zb99cz47cbza639z9b482c5c9729}.
+R.~de~Joannis~de~Verclos, \emph{Applications of Limits of Combinatorial Structures in Geometry and Graph Theory}, Ph.D.\ dissertation, Universit\'e Grenoble Alpes, 2018, \texttt{doi:10.70675/18e21399zb99cz47cbza639z9b482c5c9729}.
 
 \bibitem{Clarabel2024}
 P.~J.~Goulart and Y.~Chen, Clarabel: An interior-point solver for conic programs with quadratic objectives, \texttt{arXiv:2405.12762} (2024).
 
 \bibitem{GrzesikVolec2023}
-A.~Grzesik and J.~Volec, Extremal problems for oriented graphs, \emph{International Mathematics Research Notices} (2023).
+A.~Grzesik and J.~Volec, Degree conditions forcing directed cycles, \emph{International Mathematics Research Notices} \textbf{2023} (2023), no.~11, 9711--9753, \texttt{doi:10.1093/imrn/rnac114}.
 
 \bibitem{HHK2007}
 P.~Hamburger, P.~Haxell, and A.~Kostochka, On directed triangles in digraphs, \emph{Electronic Journal of Combinatorics} \textbf{14} (2007), \#N19.
@@ -676,7 +701,7 @@ P.~Hamburger, P.~Haxell, and A.~Kostochka, On directed triangles in digraphs, \e
 J.~Hladk\'y, D.~Kr\'al', and S.~Norin, Counting flags in triangle-free digraphs, \emph{Combinatorica} \textbf{37} (2017), 49--76, \texttt{arXiv:0908.2791v4}.
 
 \bibitem{Lichiardopol2010}
-N.~Lichiardopol, Proof of the Caccetta--H\"aggkvist conjecture for oriented graphs with bounded minimum in- and out-degrees, \emph{Discrete Mathematics} \textbf{310} (2010).
+N.~Lichiardopol, A new bound for a particular case of the Caccetta--H\"aggkvist conjecture, \emph{Discrete Mathematics} \textbf{310} (2010), no.~23, 3368--3372, \texttt{doi:10.1016/j.disc.2010.07.026}.
 
 \bibitem{Razborov2007}
 A.~A.~Razborov, Flag algebras, \emph{Journal of Symbolic Logic} \textbf{72} (2007), 1239--1282.

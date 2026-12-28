@@ -2,10 +2,10 @@ cff-version: 1.2.0
 message: "If you cite these certificates, verifiers, or preprint, please use the metadata below."
 type: dataset
 title: "Improved Out-Degree Density Thresholds for the Caccetta-Haggkvist Conjecture via Exact-Rational Order-6 Flag Algebra Certificates (0.3385 CKLS / 0.3387 Pure CSS)"
-version: 1.0.0
-date-released: "2026-12-01"
-doi: 10.5281/zenodo.24792731
-url: "https://doi.org/10.5281/zenodo.24792731"
+version: 1.1.0
+date-released: "2026-12-27"
+doi: 10.5281/zenodo.24792730
+url: "https://doi.org/10.5281/zenodo.24792730"
 repository-code: "https://github.com/xccElephant/caccetta-haggkvist-f6"
 license: CC-BY-4.0
 authors:
@@ -38,11 +38,11 @@ keywords:
   - "extremal combinatorics"
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.24792731
-    description: "Zenodo Version DOI (v1.0.0)"
-  - type: doi
     value: 10.5281/zenodo.24792730
     description: "Zenodo Concept DOI (all versions)"
+  - type: doi
+    value: 10.5281/zenodo.24792731
+    description: "Zenodo Version DOI (v1.0.0)"
   - type: url
     value: "https://hexagonmath.org/2612.00396v1"
     description: "Hexagon preprint (hexagon:2612.00396v1)"
@@ -50,8 +50,8 @@ identifiers:
     value: "https://aixiv.online/abs/2612.01073"
     description: "aiXiv preprint (aiXiv:2612.01073)"
   - type: url
-    value: "https://github.com/xccElephant/caccetta-haggkvist-f6/releases/tag/v1.0.0"
-    description: "GitHub archival release v1.0.0"
+    value: "https://github.com/xccElephant/caccetta-haggkvist-f6/releases/tag/v1.1.0"
+    description: "GitHub archival release v1.1.0"
 preferred-citation:
   type: article
   title: "Improved Out-Degree Density Thresholds for the Caccetta-Haggkvist Conjecture via Exact-Rational Order-6 Flag Algebra Certificates (0.3385 CKLS / 0.3387 Pure CSS)"
@@ -62,6 +62,6 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0000-3310-5528"
   year: 2026
   month: 12
-  doi: 10.5281/zenodo.24792731
-  url: "https://hexagonmath.org/2612.00396v1"
-  notes: "Concept DOI: 10.5281/zenodo.24792730; Hexagon: hexagon:2612.00396v1; aiXiv: aiXiv:2612.01073."
+  doi: 10.5281/zenodo.24792730
+  url: "https://doi.org/10.5281/zenodo.24792730"
+  notes: "Concept DOI: 10.5281/zenodo.24792730 (v1.0.0 Version DOI: 10.5281/zenodo.24792731); Hexagon: hexagon:2612.00396v1; aiXiv: aiXiv:2612.01073."

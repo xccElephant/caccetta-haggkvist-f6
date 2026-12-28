@@ -94,7 +94,7 @@ def compute_iterated_dist_up_to_5(G_mat, vertex_transitive=False):
                                     mat[u][v] = 1
                 tmat = tuple(tuple(r) for r in mat)
                 acc[tmat] = acc.get(tmat, Fraction(0)) + prob
-        assert sum(acc.values()) == 1
+        iv.require(sum(acc.values()) == 1, f"Iterated dist[{k}] does not sum to 1")
         dist[k] = acc
     return dist
 
@@ -141,13 +141,13 @@ def iterated_f6_from_dist5(G_mat, dist, F6_map, nH6):
                 hid = F6_map[iv.canonical_key(tmat, 0)]
                 cache[tmat] = hid
             vec[hid] += prob
-    assert sum(vec) == 1
+    iv.require(sum(vec) == 1, "Iterated F6 vector does not sum to 1")
     return vec
 
 
 def noniterated_weighted_f6(G_mat, weights, F6_map, nH6):
     m = len(G_mat)
-    assert len(weights) == m and sum(weights) == 1
+    iv.require(len(weights) == m and sum(weights) == 1, "Weights length or sum invalid")
     vec = [Fraction(0)] * nH6
     fact6 = 720
     cache = {}
@@ -168,7 +168,7 @@ def noniterated_weighted_f6(G_mat, weights, F6_map, nH6):
             hid = F6_map[iv.canonical_key(mat, 0)]
             cache[mat] = hid
         vec[hid] += prob * mult
-    assert sum(vec) == 1
+    iv.require(sum(vec) == 1, "Non-iterated weighted F6 vector does not sum to 1")
     return vec
 
 
@@ -221,7 +221,7 @@ def hybrid_outer_f6(outer_mat, blob_dists, F6_map, nH6):
                 hid = F6_map[iv.canonical_key(tmat, 0)]
                 cache[tmat] = hid
             vec[hid] += prob
-    assert sum(vec) == 1
+    iv.require(sum(vec) == 1, "Hybrid outer F6 vector does not sum to 1")
     return vec
 
 
@@ -231,7 +231,7 @@ def check_psd_exact(M_frac):
     A = [row[:] for row in M_frac]
     for i in range(m):
         for j in range(m):
-            assert A[i][j] == A[j][i], "Asymmetric moment matrix!"
+            iv.require(A[i][j] == A[j][i], "Asymmetric moment matrix!")
     for k in range(m):
         piv_i = max(range(k, m), key=lambda i: A[i][i])
         if A[piv_i][piv_i] < 0:
@@ -335,9 +335,9 @@ def main():
     # Replace (0,4),(0,5) -> (0,1),(0,2) and (1,5) -> (1,2)
     edges_g12 = [e for e in edges_g12 if e not in {(0, 4), (0, 5), (1, 5)}] + [(0, 1), (0, 2), (1, 2)]
     G12 = iv.make_mat(12, edges_g12)
-    assert all(sum(row) == 3 for row in G12)
+    iv.require(all(sum(row) == 3 for row in G12), "G12 must be 3-out-regular")
     indegs_g12 = [sum(G12[u][v] for u in range(12)) for v in range(12)]
-    assert max(indegs_g12) == 5 and min(indegs_g12) == 1
+    iv.require(max(indegs_g12) == 5 and min(indegs_g12) == 1, "G12 indeg range mismatch")
 
     # Positive control (NOT hereditarily self-extremal!): iter-G5 (C4 + source 4->1, c=1/4, induced C4 has 5/16 > 1/4!)
     G5_src = iv.make_mat(5, [(0, 1), (1, 2), (2, 3), (3, 0), (4, 1)])
@@ -539,7 +539,7 @@ def main():
         k = (tuple(v0), tuple(vc))
         if k not in seen5:
             seen5.add(k); f5_lin_ineqs.append((desc, v0, vc))
-    assert len(f5_lin_ineqs) == 699
+    iv.require(len(f5_lin_ineqs) == 699, f"Expected 699 F5 linear inequalities, got {len(f5_lin_ineqs)}")
 
     G2_vt5, G2_vs5 = [], []
     for t in (2, 5):
@@ -604,7 +604,7 @@ def main():
         t4_sink_S2_F0[t] = (S2, F0)
         cur_off += len(f5)
     p5_off = cur_off
-    assert p5_off + 32 == 4549
+    iv.require(p5_off + 32 == 4549, f"Expected 4549 F6 linear inequalities, got {p5_off + 32}")
 
     sig5_to_p5 = {}
     for t, f4m in enumerate(F4_mats):
@@ -891,7 +891,7 @@ def main():
             if w:
                 for h5, coeff in M_5to6[h6]:
                     r5[h5] += w * coeff
-        assert sum(r5) == 1
+        iv.require(sum(r5) == 1, f"r5 for {gname} does not sum to 1")
 
         # 1. All 1,429 out-regularity eqs == 0
         outreg_err = sum(1 for x in outreg_val[gi] if x != 0)
@@ -982,7 +982,7 @@ def main():
 
     print(f"\nALL 16/16 HEREDITARILY SELF-EXTREMAL GRAPHONS PASSED EVERY INDIVIDUAL CONSTRAINT: {all_extremal_passed}")
     print(f"Total adversarial stress-test time: {time.time()-t0:.2f}s")
-    assert all_extremal_passed
+    iv.require(all_extremal_passed, "One or more hereditarily self-extremal graphons failed!")
 
 
 if __name__ == "__main__":
